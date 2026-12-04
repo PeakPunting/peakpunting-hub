@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-12-04T11:31:50Z",
+  "generated_at": "2026-12-04T22:19:48Z",
   "count": 2,
   "latest": "archive/2026-12-05.html",
   "latest_date": "2026-12-05",
   "cards": [
     {
       "date": "2026-12-05",
+      "edition": null,
       "display_date": "05 Dec 2026",
       "weekday": "Sat",
       "year": 2026,
@@ -21,6 +22,7 @@
     },
     {
       "date": "2026-12-04",
+      "edition": null,
       "display_date": "04 Dec 2026",
       "weekday": "Fri",
       "year": 2026,

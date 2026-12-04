@@ -185,7 +185,7 @@ body{
       return;
     }
 
-    const latestDate = allCards[0] ? allCards[0].date : null;
+    const latestPath = allCards[0] ? allCards[0].path : null;
     const groups = new Map();
     for (const c of filtered) {
       const key = `${c.month_name} ${c.year}`;
@@ -203,7 +203,8 @@ body{
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${items.map(c => {
-              const isLatest = c.date === latestDate;
+              const isLatest = c.path === latestPath;
+              const edLabel = c.edition ? (c.edition.startsWith("early") ? "Early Edition" : c.edition.toUpperCase()) : "";
               const absUrl = new URL(c.path, window.location.href).href;
               return `
                 <article class="bg-[var(--card)] border ${isLatest ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-[var(--primary)] transition-colors">
@@ -213,7 +214,10 @@ body{
                         <span class="text-sm font-bold">${esc(c.weekday)}, ${esc(c.display_date)}</span>
                         <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono text-[10px] text-[var(--muted-foreground)]">${esc(c.date)}</span>
                       </div>
-                      ${isLatest ? `<span class="px-2 py-0.5 rounded-full bg-[var(--rail-bg)] border border-[var(--success)] text-[var(--success)] font-mono text-[10px] font-extrabold uppercase">Latest</span>` : ""}
+                      <div class="flex items-center gap-1.5">
+                        ${edLabel ? `<span class="px-2 py-0.5 rounded-full bg-[var(--sweet-bg)] border border-[var(--sweet-border)] text-[var(--sweet-fg)] font-mono text-[10px] font-bold uppercase">${esc(edLabel)}</span>` : ""}
+                        ${isLatest ? `<span class="px-2 py-0.5 rounded-full bg-[var(--rail-bg)] border border-[var(--success)] text-[var(--success)] font-mono text-[10px] font-extrabold uppercase">Latest</span>` : ""}
+                      </div>
                     </div>
                     <div class="text-xs sm:text-sm font-semibold text-[var(--foreground)] leading-snug">${esc(c.headline)}</div>
                     <div class="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">

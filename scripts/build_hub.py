@@ -161,7 +161,11 @@ def strip_tags(raw: str) -> str:
 
 
 def extract_metadata(card_path: Path) -> dict:
-    date_str = card_path.stem  # YYYY-MM-DD
+    stem = card_path.stem  # YYYY-MM-DD or YYYY-MM-DD-<edition>
+    m_stem = re.match(r"^(20\d{2}-\d{2}-\d{2})(?:-(.+))?$", stem)
+    date_str = m_stem.group(1) if m_stem else stem
+    edition = m_stem.group(2) if m_stem and m_stem.group(2) else None
+
     content = card_path.read_text(encoding="utf-8", errors="replace")
     head_snip = content[:45000]
 
@@ -191,6 +195,7 @@ def extract_metadata(card_path: Path) -> dict:
 
     return {
         "date": date_str,
+        "edition": edition,
         "display_date": parsed.strftime("%d %b %Y"),
         "weekday": parsed.strftime("%a"),
         "year": parsed.year,
@@ -206,7 +211,20 @@ def extract_metadata(card_path: Path) -> dict:
     }
 
 
-def ingest_file(src: Path, remove_source: bool = False) -> list[Path]:
+def _preserve_existing_as_early(dst: Path) -> None:
+    """If dst (YYYY-MM-DD.html) already exists, move it to YYYY-MM-DD-early.html."""
+    if not dst.exists():
+        return
+    early = dst.with_name(f"{dst.stem}-early{dst.suffix}")
+    if early.exists():
+        idx = 2
+        while dst.with_name(f"{dst.stem}-early-{idx}{dst.suffix}").exists():
+            idx += 1
+        early = dst.with_name(f"{dst.stem}-early-{idx}{dst.suffix}")
+    dst.rename(early)
+
+
+def ingest_file(src: Path, remove_source: bool = False, keep_early: bool = True) -> list[Path]:
     """Ingest a single .html or .zip file into archive/YYYY-MM-DD.html."""
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     ingested: list[Path] = []
@@ -218,6 +236,8 @@ def ingest_file(src: Path, remove_source: bool = False) -> list[Path]:
                     raw_html = zf.read(member).decode("utf-8", errors="replace")
                     date_str = detect_date(Path(member).name, raw_html)
                     dst = ARCHIVE_DIR / f"{date_str}.html"
+                    if keep_early:
+                        _preserve_existing_as_early(dst)
                     dst.write_text(patch_card_html(raw_html), encoding="utf-8")
                     ingested.append(dst)
         if remove_source and src.exists():
@@ -226,6 +246,9 @@ def ingest_file(src: Path, remove_source: bool = False) -> list[Path]:
         raw_html = src.read_text(encoding="utf-8", errors="replace")
         date_str = detect_date(src.name, raw_html)
         dst = ARCHIVE_DIR / f"{date_str}.html"
+        if src.resolve() != dst.resolve():
+            if keep_early:
+                _preserve_existing_as_early(dst)
         patched = patch_card_html(raw_html)
         dst.write_text(patched, encoding="utf-8")
         if remove_source and src.resolve() != dst.resolve() and src.exists():
@@ -334,17 +357,23 @@ def main() -> int:
         ingest_file(p, remove_source=False)
 
     # 2. Process any raw .zip or non-ISO .html files dropped directly into archive/
+    iso_re = re.compile(r"^(20\d{2}-\d{2}-\d{2})(?:-[a-z0-9-]+)?\.html$")
     for item in sorted(ARCHIVE_DIR.iterdir()):
         if item.is_file() and item.suffix.lower() in (".zip", ".html"):
-            if item.name == "index.html":
+            if item.name == "index.html" or iso_re.match(item.name):
                 continue
             ingest_file(item, remove_source=True)
 
-    # 3. Collect all canonical YYYY-MM-DD.html cards and rebuild index.json
-    iso_re = re.compile(r"^20\d{2}-\d{2}-\d{2}\.html$")
+    # 3. Collect all canonical YYYY-MM-DD(.html or -edition.html) cards and rebuild index.json
+    def _sort_key(p: Path) -> tuple[str, int, str]:
+        m = iso_re.match(p.name)
+        date_part = m.group(1) if m else p.stem
+        is_primary = 1 if p.stem == date_part else 0
+        return (date_part, is_primary, p.stem)
+
     card_files = sorted(
         (p for p in ARCHIVE_DIR.iterdir() if p.is_file() and iso_re.match(p.name)),
-        key=lambda p: p.stem,
+        key=_sort_key,
         reverse=True,
     )
 
