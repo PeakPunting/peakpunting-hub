@@ -348,13 +348,16 @@ def write_root_index(latest_card: dict | None) -> None:
 def main() -> int:
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
+    args = [a for a in sys.argv[1:] if a not in ("--override", "--overwrite")]
+    keep_early = "--override" not in sys.argv[1:] and "--overwrite" not in sys.argv[1:]
+
     # 1. Ingest any CLI-specified files (HTML or ZIP)
-    for arg in sys.argv[1:]:
+    for arg in args:
         p = Path(arg)
         if not p.exists():
             print(f"Warning: {p} does not exist, skipping.", file=sys.stderr)
             continue
-        ingest_file(p, remove_source=False)
+        ingest_file(p, remove_source=False, keep_early=keep_early)
 
     # 2. Process any raw .zip or non-ISO .html files dropped directly into archive/
     iso_re = re.compile(r"^(20\d{2}-\d{2}-\d{2})(?:-[a-z0-9-]+)?\.html$")
