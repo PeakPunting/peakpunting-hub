@@ -1,0 +1,26 @@
+{
+  "generated_at": "2026-12-06T06:25:15Z",
+  "count": 1,
+  "latest": "research/2026-12-06-peakpunting-research-hub.html",
+  "articles": [
+    {
+      "slug": "2026-12-06-peakpunting-research-hub",
+      "title": "V6 Meta-Stack & Clean-Slate V5 \u2014 Research Hub Overview",
+      "date": "2026-12-06",
+      "display_date": "06 Dec 2026",
+      "year": 2026,
+      "category": "Model & Validation",
+      "author": "PeakPunting (@peakpunting)",
+      "summary": "Architecture, blind-test benchmarks (14,307 races), and daily publishing workflow for the PeakPunting Research & Articles hub.",
+      "tags": [
+        "V6 Meta-Stack",
+        "Clean-Slate V5",
+        "Blind Test",
+        "Methodology"
+      ],
+      "featured": true,
+      "read_minutes": 1,
+      "path": "research/2026-12-06-peakpunting-research-hub.html"
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PeakPunting" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0A0D12" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<title>PeakPunting Hub — Research &amp; Articles</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root,[data-theme="dark"]{
+  --background:#0a0d12;--foreground:#f1f5f9;--card:#11161f;--content:#161d2a;
+  --muted-foreground:#8b98ab;--border:#253145;--card-border:#1c2433;
+  --primary:#38bdf8;--primary-foreground:#05131d;--secondary:#152538;--secondary-foreground:#7dd3fc;
+  --accent:rgba(56,189,248,.12);--success:#10b981;--rail-bg:rgba(16,185,129,.12);
+  --sweet-bg:rgba(245,158,11,.15);--sweet-fg:#fbbf24;--sweet-border:rgba(245,158,11,.45);
+}
+[data-theme="light"]{
+  --background:#f3f6fa;--foreground:#0f172a;--card:#ffffff;--content:#f8fafc;
+  --muted-foreground:#475569;--border:#cbd5e1;--card-border:#e2e8f0;
+  --primary:#0284c7;--primary-foreground:#ffffff;--secondary:#e0f2fe;--secondary-foreground:#0369a1;
+  --accent:#e0f2fe;--success:#059669;--rail-bg:#ecfdf5;
+  --sweet-bg:#fef3c7;--sweet-fg:#92400e;--sweet-border:#f59e0b;
+}
+body{
+  background:var(--background);color:var(--foreground);
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+  -webkit-tap-highlight-color:transparent;
+}
+.pill[data-active="true"]{
+  background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);font-weight:700;
+}
+.swipe-rail{
+  display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;gap:6px;padding-bottom:2px;
+}
+.swipe-rail::-webkit-scrollbar{display:none;}
+@media(min-width:640px){.swipe-rail{flex-wrap:wrap;overflow-x:visible;}}
+</style>
+</head>
+<body data-theme="dark" class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-2.5 sm:p-5">
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="icons/icon-192.png" alt="PeakPunting" class="w-11 h-11 rounded-xl border border-[var(--border)] shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded bg-[#0A0D12] text-[#38BDF8] border border-[#1E3A5F] text-[10px] font-mono font-extrabold tracking-wider uppercase">PEAK PUNTING // @peakpunting</span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">Research &amp; Articles</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-[var(--foreground)] mt-0.5">Quantitative Research &amp; Notes</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="px-3.5 py-2 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold no-underline">Latest Raceday &rarr;</a>
+        <a href="archive.html" class="px-3.5 py-2 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&#128197; Archive</a>
+        <button id="theme-toggle-btn" class="px-3.5 py-2 rounded-full border border-[var(--primary)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--primary)] font-bold cursor-pointer">&#9728; Light Mode</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 pt-3 border-t border-[var(--card-border)]">
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+        <div class="text-[11px] text-[var(--muted-foreground)]">Published Articles</div>
+        <div id="kpi-count" class="text-lg font-bold font-mono tabular-nums mt-0.5">&mdash;</div>
+      </div>
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+        <div class="text-[11px] text-[var(--muted-foreground)]">Latest Published</div>
+        <div id="kpi-latest" class="text-lg font-bold font-mono tabular-nums mt-0.5 text-[var(--success)]">&mdash;</div>
+      </div>
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+        <div class="text-[11px] text-[var(--muted-foreground)]">Categories</div>
+        <div id="kpi-cats" class="text-lg font-bold font-mono tabular-nums mt-0.5">&mdash;</div>
+      </div>
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+        <div class="text-[11px] text-[var(--muted-foreground)]">Total Reading Time</div>
+        <div id="kpi-read" class="text-lg font-bold font-mono tabular-nums mt-0.5">&mdash;</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 space-y-3">
+    <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center sm:justify-between">
+      <div class="relative flex-1 max-w-md">
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search title, topic, tag, or summary..."
+          class="w-full px-3.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:border-[var(--primary)]"
+        />
+      </div>
+      <div id="result-meta" class="text-xs font-mono text-[var(--muted-foreground)]">Loading research...</div>
+    </div>
+
+    <div class="space-y-2">
+      <div id="cat-pills" class="swipe-rail"></div>
+      <div id="year-pills" class="swipe-rail"></div>
+    </div>
+  </section>
+
+  <main id="research-list" class="space-y-4"></main>
+
+  <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2 pb-4">
+    Add <code class="text-[var(--primary)]">.md</code> or <code class="text-[var(--primary)]">.html</code> articles under <code class="text-[var(--primary)]">research/</code> and push to <code class="text-[var(--primary)]">main</code> to publish automatically.
+  </footer>
+</div>
+
+<script>
+(function () {
+  let allArticles = [];
+  let selectedCat = "All";
+  let selectedYear = "All";
+  let query = "";
+
+  const tb = document.getElementById("theme-toggle-btn");
+  tb.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    const mode = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", mode);
+    document.body.setAttribute("data-theme", mode);
+    tb.textContent = isDark ? "☾ Dark Mode" : "☀ Light Mode";
+  });
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderFilters() {
+    const cats = ["All", ...Array.from(new Set(allArticles.map(a => a.category || "General"))).sort()];
+    const cp = document.getElementById("cat-pills");
+    cp.innerHTML = cats.map(cat => (
+      `<button class="pill shrink-0 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-cat="${esc(cat)}" data-active="${selectedCat === cat}">${esc(cat === "All" ? "All Topics" : cat)}</button>`
+    )).join("");
+    cp.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedCat = btn.dataset.cat;
+        renderFilters();
+        renderArticles();
+      });
+    });
+
+    const years = ["All", ...Array.from(new Set(allArticles.map(a => String(a.year)))).sort((a, b) => b.localeCompare(a))];
+    const yp = document.getElementById("year-pills");
+    yp.innerHTML = years.map(y => (
+      `<button class="pill shrink-0 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer" data-year="${y}" data-active="${selectedYear === y}">${y === "All" ? "All Years" : y}</button>`
+    )).join("");
+    yp.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedYear = btn.dataset.year;
+        renderFilters();
+        renderArticles();
+      });
+    });
+  }
+
+  function renderArticles() {
+    const q = query.trim().toLowerCase();
+    const filtered = allArticles.filter(a => {
+      if (selectedCat !== "All" && (a.category || "General") !== selectedCat) return false;
+      if (selectedYear !== "All" && String(a.year) !== selectedYear) return false;
+      if (q) {
+        const hay = `${a.title} ${a.summary} ${a.category} ${a.date} ${a.display_date} ${(a.tags || []).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("result-meta").textContent =
+      `Showing ${filtered.length} of ${allArticles.length} article${allArticles.length === 1 ? "" : "s"}`;
+
+    const container = document.getElementById("research-list");
+    if (!filtered.length) {
+      container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">No research articles match your filter.</div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${filtered.map(a => {
+      const absUrl = new URL(a.path, window.location.href).href;
+      const tagsHtml = (a.tags || []).slice(0, 4).map(t =>
+        `<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono text-[10px]">${esc(t)}</span>`
+      ).join("");
+      return `
+        <article class="bg-[var(--card)] border ${a.featured ? "border-[var(--primary)]" : "border-[var(--border)]"} rounded-xl p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-[var(--primary)] transition-colors">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] text-[10px] font-bold uppercase tracking-wider">${esc(a.category || "Research")}</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">${esc(a.display_date)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${a.featured ? `<span class="px-2 py-0.5 rounded-full bg-[var(--rail-bg)] border border-[var(--success)] text-[var(--success)] font-mono text-[10px] font-extrabold uppercase">Featured</span>` : ""}
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${a.read_minutes || 2} min read</span>
+              </div>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)] leading-snug">
+              <a href="${esc(a.path)}" class="hover:text-[var(--primary)] no-underline">${esc(a.title)}</a>
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${esc(a.summary)}</p>
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>` : ""}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-[var(--card-border)]">
+            <a href="${esc(a.path)}" class="px-3.5 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold no-underline">Read Article &rarr;</a>
+            <button class="copy-btn px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs font-semibold cursor-pointer" data-url="${esc(absUrl)}">Copy Link</button>
+          </div>
+        </article>
+      `;
+    }).join("")}</div>`;
+
+    container.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText(btn.dataset.url).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        });
+      });
+    });
+  }
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    query = e.target.value;
+    renderArticles();
+  });
+
+  fetch("research/index.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
+    .then(data => {
+      allArticles = Array.isArray(data.articles) ? data.articles : [];
+      document.getElementById("kpi-count").textContent = String(allArticles.length);
+      document.getElementById("kpi-latest").textContent = allArticles[0] ? allArticles[0].display_date : "None";
+      const cats = new Set(allArticles.map(a => a.category || "General"));
+      document.getElementById("kpi-cats").textContent = String(cats.size);
+      const totalMins = allArticles.reduce((acc, a) => acc + (Number(a.read_minutes) || 0), 0);
+      document.getElementById("kpi-read").textContent = totalMins ? `${totalMins} min` : "—";
+      renderFilters();
+      renderArticles();
+    })
+    .catch(err => {
+      document.getElementById("result-meta").textContent = "Failed to load research index";
+      document.getElementById("research-list").innerHTML =
+        `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-sm text-rose-400 font-mono">Error loading research/index.json: ${esc(err.message)}</div>`;
+    });
+})();
+</script>
+</body>
+</html>

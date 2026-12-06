@@ -25,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_DIR = ROOT / "archive"
 INDEX_JSON = ARCHIVE_DIR / "index.json"
+RESEARCH_DIR = ROOT / "research"
+RESEARCH_INDEX = RESEARCH_DIR / "index.json"
 ROOT_INDEX = ROOT / "index.html"
 
 OLD_TAILWIND_RE = re.compile(
@@ -47,6 +49,14 @@ MONTH_MAP = {
     "nov": 11, "november": 11,
     "dec": 12, "december": 12,
 }
+
+RESEARCH_BTN_HTML = (
+    '<a id="pp-research-link" href="../research.html" '
+    'class="touch-target px-3 py-1 rounded-full border border-[var(--border)] '
+    'bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] '
+    'font-semibold cursor-pointer no-underline" '
+    'title="Browse PeakPunting research &amp; articles">&#128218; Research</a>'
+)
 
 ARCHIVE_BTN_HTML = (
     '<a id="pp-archive-link" href="../archive.html" '
@@ -129,27 +139,35 @@ def patch_card_html(content: str) -> str:
         elif "</head>" in content:
             content = content.replace("</head>", pwa_block + "\n</head>", 1)
 
-    # 3. Inject Archive link button if not already present
+    # 3. Inject Archive & Research link buttons if not already present
     if 'id="pp-archive-link"' not in content:
+        nav_btns = RESEARCH_BTN_HTML + "\n        " + ARCHIVE_BTN_HTML
         if '<button id="export-csv-btn"' in content:
             content = content.replace(
                 '<button id="export-csv-btn"',
-                ARCHIVE_BTN_HTML + '\n        <button id="export-csv-btn"',
+                nav_btns + '\n        <button id="export-csv-btn"',
                 1,
             )
         elif '<button id="theme-toggle-btn"' in content:
             content = content.replace(
                 '<button id="theme-toggle-btn"',
-                ARCHIVE_BTN_HTML + '\n        <button id="theme-toggle-btn"',
+                nav_btns + '\n        <button id="theme-toggle-btn"',
                 1,
             )
         elif "</body>" in content:
             floating = (
-                '<div style="position:fixed;bottom:14px;right:14px;z-index:9999">'
+                '<div style="position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:6px">'
+                + RESEARCH_BTN_HTML
                 + ARCHIVE_BTN_HTML
                 + "</div>\n</body>"
             )
             content = content.replace("</body>", floating, 1)
+    elif 'id="pp-research-link"' not in content:
+        content = content.replace(
+            '<a id="pp-archive-link"',
+            RESEARCH_BTN_HTML + '\n        <a id="pp-archive-link"',
+            1,
+        )
 
     return content
 
@@ -345,6 +363,323 @@ def write_root_index(latest_card: dict | None) -> None:
     ROOT_INDEX.write_text(html_doc, encoding="utf-8")
 
 
+def parse_frontmatter(raw: str) -> tuple[dict[str, str], str]:
+    """Parse simple YAML-style frontmatter at top of a Markdown file."""
+    if not raw.startswith("---"):
+        return {}, raw
+    lines = raw.splitlines()
+    end_idx = None
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            end_idx = i
+            break
+    if end_idx is None:
+        return {}, raw
+    meta: dict[str, str] = {}
+    for line in lines[1:end_idx]:
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip().lower()] = v.strip().strip('"').strip("'")
+    body = "\n".join(lines[end_idx + 1 :]).lstrip("\n")
+    return meta, body
+
+
+def _inline_md(text: str) -> str:
+    """Convert inline markdown (code, links, bold, italic) safely."""
+    placeholders: list[str] = []
+
+    def _save_code(m: re.Match) -> str:
+        idx = len(placeholders)
+        placeholders.append(
+            f'<code class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-mono text-[0.88em]">{html_lib.escape(m.group(1))}</code>'
+        )
+        return f"\x00CODE{idx}\x00"
+
+    text = re.sub(r"`([^`]+)`", _save_code, text)
+    text = html_lib.escape(text)
+    text = re.sub(
+        r"\[([^\]]+)\]\((https?://[^)\s]+|[^)\s]+)\)",
+        r'<a href="\2" class="text-[var(--primary)] underline hover:opacity-80">\1</a>',
+        text,
+    )
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+    for idx, val in enumerate(placeholders):
+        text = text.replace(f"\x00CODE{idx}\x00", val)
+    return text
+
+
+def md_to_html(md_text: str) -> str:
+    """Zero-dependency Markdown-to-HTML renderer for PeakPunting research articles."""
+    lines = md_text.splitlines()
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            i += 1
+            continue
+
+        # Fenced code block
+        if stripped.startswith("```"):
+            code_lines: list[str] = []
+            i += 1
+            while i < len(lines) and not lines[i].strip().startswith("```"):
+                code_lines.append(html_lib.escape(lines[i]))
+                i += 1
+            i += 1
+            out.append(
+                '<pre class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto text-xs font-mono leading-relaxed my-3"><code>'
+                + "\n".join(code_lines)
+                + "</code></pre>"
+            )
+            continue
+
+        # Horizontal rule
+        if re.match(r"^([-*_])\1{2,}$", stripped):
+            out.append('<hr class="border-[var(--card-border)] my-5" />')
+            i += 1
+            continue
+
+        # Headings
+        hm = re.match(r"^(#{1,4})\s+(.*)$", stripped)
+        if hm:
+            lvl = len(hm.group(1))
+            cls = {
+                1: "text-xl sm:text-2xl font-extrabold mt-2 mb-3 text-[var(--foreground)]",
+                2: "text-lg sm:text-xl font-bold mt-6 mb-2.5 text-[var(--primary)] border-b border-[var(--card-border)] pb-1.5",
+                3: "text-base font-bold mt-4 mb-2 text-[var(--foreground)]",
+                4: "text-sm font-bold uppercase tracking-wider mt-3 mb-1.5 text-[var(--muted-foreground)]",
+            }[lvl]
+            out.append(f'<h{lvl} class="{cls}">{_inline_md(hm.group(2))}</h{lvl}>')
+            i += 1
+            continue
+
+        # Blockquote
+        if stripped.startswith(">"):
+            bq: list[str] = []
+            while i < len(lines) and lines[i].strip().startswith(">"):
+                bq.append(_inline_md(lines[i].strip().lstrip(">").strip()))
+                i += 1
+            out.append(
+                '<blockquote class="border-l-4 border-[var(--primary)] bg-[var(--content)] px-4 py-2.5 rounded-r-lg my-3 text-sm text-[var(--muted-foreground)]">'
+                + "<br/>".join(bq)
+                + "</blockquote>"
+            )
+            continue
+
+        # Markdown table
+        if "|" in stripped and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:-]+\|", lines[i + 1]):
+            hdr_cells = [c.strip() for c in stripped.strip("|").split("|")]
+            i += 2  # skip header and separator
+            rows: list[list[str]] = []
+            while i < len(lines) and "|" in lines[i].strip():
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            thead = "".join(f'<th class="text-left px-3 py-2 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] border-b border-[var(--border)]">{_inline_md(c)}</th>' for c in hdr_cells)
+            tbody = "".join(
+                '<tr class="border-b border-[var(--card-border)]">'
+                + "".join(f'<td class="px-3 py-2 text-xs sm:text-sm">{_inline_md(c)}</td>' for c in r)
+                + "</tr>"
+                for r in rows
+            )
+            out.append(
+                f'<div class="overflow-x-auto my-4 rounded-lg border border-[var(--border)]"><table class="w-full border-collapse bg-[var(--content)]"><thead><tr>{thead}</tr></thead><tbody>{tbody}</tbody></table></div>'
+            )
+            continue
+
+        # Unordered / Ordered list
+        if re.match(r"^[-*]\s+", stripped) or re.match(r"^\d+\.\s+", stripped):
+            is_ol = bool(re.match(r"^\d+\.\s+", stripped))
+            tag = "ol" if is_ol else "ul"
+            list_cls = "list-decimal" if is_ol else "list-disc"
+            items: list[str] = []
+            pat = r"^\d+\.\s+(.*)$" if is_ol else r"^[-*]\s+(.*)$"
+            while i < len(lines):
+                lm = re.match(pat, lines[i].strip())
+                if not lm:
+                    break
+                items.append(f'<li class="leading-relaxed">{_inline_md(lm.group(1))}</li>')
+                i += 1
+            out.append(f'<{tag} class="{list_cls} pl-5 space-y-1.5 my-3 text-sm sm:text-[15px]">{"".join(items)}</{tag}>')
+            continue
+
+        # Paragraph
+        para: list[str] = []
+        while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4}\s|```|>|[-*]\s|\d+\.\s|[-*_]{3,})", lines[i].strip()):
+            para.append(lines[i].strip())
+            i += 1
+        out.append(f'<p class="text-sm sm:text-[15px] leading-relaxed my-3 text-[var(--foreground)]">{_inline_md(" ".join(para))}</p>')
+
+    return "\n".join(out)
+
+
+def render_research_article(md_path: Path) -> dict:
+    """Render a research/*.md file into research/<slug>.html and return its index metadata."""
+    raw = md_path.read_text(encoding="utf-8", errors="replace")
+    meta, body = parse_frontmatter(raw)
+
+    slug = md_path.stem
+    date_m = re.match(r"^(20\d{2}-\d{2}-\d{2})", slug)
+    date_str = meta.get("date") or (date_m.group(1) if date_m else dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
+    try:
+        parsed_date = dt.date.fromisoformat(date_str)
+    except ValueError:
+        parsed_date = dt.date.today()
+        date_str = parsed_date.isoformat()
+
+    h1_m = re.search(r"^#\s+(.+)$", body, re.MULTILINE)
+    title = meta.get("title") or (h1_m.group(1).strip() if h1_m else slug.replace("-", " ").title())
+    category = meta.get("category") or "Research"
+    author = meta.get("author") or "PeakPunting (@peakpunting)"
+    tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+    featured = meta.get("featured", "").lower() in ("true", "yes", "1")
+
+    plain_words = len(re.findall(r"\w+", body))
+    read_minutes = max(1, round(plain_words / 200))
+
+    summary = meta.get("summary")
+    if not summary:
+        for ln in body.splitlines():
+            s = ln.strip()
+            if s and not s.startswith("#") and not s.startswith("|") and not s.startswith("```"):
+                summary = re.sub(r"[*_`]", "", s)[:180]
+                break
+        summary = summary or title
+
+    body_html = md_to_html(body)
+    tags_html = "".join(
+        f'<span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] font-mono text-[10px]">{html_lib.escape(t)}</span>'
+        for t in tags
+    )
+
+    page_html = f"""<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PeakPunting" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0A0D12" />
+<link rel="manifest" href="../manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png" />
+<link rel="apple-touch-icon" href="../icons/icon-192.png" />
+<title>{html_lib.escape(title)} — PeakPunting Research</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root,[data-theme="dark"]{{--background:#0a0d12;--foreground:#f1f5f9;--card:#11161f;--content:#161d2a;--muted-foreground:#8b98ab;--border:#253145;--card-border:#1c2433;--primary:#38bdf8;--primary-foreground:#05131d;--secondary:#152538;--secondary-foreground:#7dd3fc;--accent:rgba(56,189,248,.12);--success:#10b981;}}
+[data-theme="light"]{{--background:#f3f6fa;--foreground:#0f172a;--card:#ffffff;--content:#f8fafc;--muted-foreground:#475569;--border:#cbd5e1;--card-border:#e2e8f0;--primary:#0284c7;--primary-foreground:#ffffff;--secondary:#e0f2fe;--secondary-foreground:#0369a1;--accent:#e0f2fe;--success:#059669;}}
+body{{background:var(--background);color:var(--foreground);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:max(24px,env(safe-area-inset-bottom));}}
+</style>
+</head>
+<body data-theme="dark" class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-2.5 sm:p-5">
+<div class="max-w-4xl mx-auto space-y-4">
+  <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <img src="../icons/icon-192.png" alt="PeakPunting" class="w-9 h-9 rounded-lg border border-[var(--border)]" />
+      <span class="px-2 py-0.5 rounded bg-[#0A0D12] text-[#38BDF8] border border-[#1E3A5F] text-[10px] font-mono font-extrabold tracking-wider uppercase">PEAK PUNTING // RESEARCH</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <a href="../research.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&larr; All Research</a>
+      <a href="../index.html" class="px-3 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold no-underline">Latest Raceday</a>
+      <a href="../archive.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&#128197; Archive</a>
+      <button id="theme-toggle-btn" class="px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)] font-bold cursor-pointer">&#9728; Light Mode</button>
+    </div>
+  </header>
+
+  <article class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-7 space-y-4 shadow-sm">
+    <div class="space-y-2 pb-4 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-bold uppercase tracking-wider">{html_lib.escape(category)}</span>
+        <span class="font-mono text-[var(--muted-foreground)]">{parsed_date.strftime("%d %b %Y")}</span>
+        <span class="font-mono text-[var(--muted-foreground)]">&bull; {read_minutes} min read</span>
+        <span class="font-mono text-[var(--muted-foreground)]">&bull; {html_lib.escape(author)}</span>
+      </div>
+      {f'<div class="flex flex-wrap gap-1.5 pt-1">{tags_html}</div>' if tags_html else ''}
+    </div>
+    <div class="prose-content">
+      {body_html}
+    </div>
+  </article>
+</div>
+<script>
+const tb=document.getElementById("theme-toggle-btn");
+if(tb)tb.addEventListener("click",()=>{{const d=document.documentElement.getAttribute("data-theme")==="dark";const m=d?"light":"dark";document.documentElement.setAttribute("data-theme",m);document.body.setAttribute("data-theme",m);tb.textContent=d?"☾ Dark Mode":"☀ Light Mode";}});
+</script>
+</body>
+</html>
+"""
+    out_path = RESEARCH_DIR / f"{slug}.html"
+    out_path.write_text(page_html, encoding="utf-8")
+
+    return {
+        "slug": slug,
+        "title": title,
+        "date": date_str,
+        "display_date": parsed_date.strftime("%d %b %Y"),
+        "year": parsed_date.year,
+        "category": category,
+        "author": author,
+        "summary": summary,
+        "tags": tags,
+        "featured": featured,
+        "read_minutes": read_minutes,
+        "path": f"research/{out_path.name}",
+    }
+
+
+def build_research() -> int:
+    """Build all research/*.md into HTML pages and rebuild research/index.json."""
+    RESEARCH_DIR.mkdir(parents=True, exist_ok=True)
+    articles: list[dict] = []
+    rendered_htmls: set[str] = set()
+
+    for md_file in sorted(RESEARCH_DIR.glob("*.md")):
+        meta = render_research_article(md_file)
+        articles.append(meta)
+        rendered_htmls.add(f"{md_file.stem}.html")
+
+    # Also index any standalone .html articles placed directly in research/
+    for html_file in sorted(RESEARCH_DIR.glob("*.html")):
+        if html_file.name in rendered_htmls or html_file.name == "index.html":
+            continue
+        raw = html_file.read_text(encoding="utf-8", errors="replace")
+        head_snip = raw[:20000]
+        tm = re.search(r"<title[^>]*>(.*?)</title>", head_snip, re.IGNORECASE | re.DOTALL)
+        title = strip_tags(tm.group(1)) if tm else html_file.stem.replace("-", " ").title()
+        dm = re.match(r"^(20\d{2}-\d{2}-\d{2})", html_file.stem)
+        date_str = dm.group(1) if dm else dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        parsed_date = dt.date.fromisoformat(date_str)
+        articles.append({
+            "slug": html_file.stem,
+            "title": title,
+            "date": date_str,
+            "display_date": parsed_date.strftime("%d %b %Y"),
+            "year": parsed_date.year,
+            "category": "Research",
+            "author": "PeakPunting (@peakpunting)",
+            "summary": title,
+            "tags": [],
+            "featured": False,
+            "read_minutes": 3,
+            "path": f"research/{html_file.name}",
+        })
+
+    articles.sort(key=lambda a: (a["date"], a["slug"]), reverse=True)
+    payload = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "count": len(articles),
+        "latest": articles[0]["path"] if articles else None,
+        "articles": articles,
+    }
+    RESEARCH_INDEX.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return len(articles)
+
+
 def main() -> int:
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -395,7 +730,10 @@ def main() -> int:
     # 4. Update root index.html to redirect to latest card
     write_root_index(latest)
 
-    print(f"Indexed {len(cards)} card(s). Latest: {index_payload['latest']}")
+    # 5. Build research articles & research/index.json
+    res_count = build_research()
+
+    print(f"Indexed {len(cards)} card(s) and {res_count} research article(s). Latest: {index_payload['latest']}")
     return 0
 
 
