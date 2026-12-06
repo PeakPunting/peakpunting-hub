@@ -1,8 +1,24 @@
 {
-  "generated_at": "2026-12-06T06:25:26Z",
-  "count": 1,
-  "latest": "research/2026-12-06-peakpunting-research-hub.html",
+  "generated_at": "2026-12-06T06:27:47Z",
+  "count": 2,
+  "latest": "research/karamazoo_topfluc_bob_2026_chart.html",
   "articles": [
+    {
+      "slug": "karamazoo_topfluc_bob_2026_chart",
+      "title": "Karamazoo 2026 \u2014 Top Fluc & Best of the Best (BOB) Performance",
+      "date": "2026-12-06",
+      "display_date": "06 Dec 2026",
+      "year": 2026,
+      "category": "Performance & Audit",
+      "author": "PeakPunting (@peakpunting)",
+      "summary": "Jan\u2013Oct 2026 (10 clean months) \u00b7 Rank 1 + Positive Alpha + Guardrails + Overlays (\u22651.08\u00d7) \u00b7 Deduction-Clean Audit \u00b7 5 / Rated Staking",
+      "tags": [
+        "Interactive Chart"
+      ],
+      "featured": false,
+      "read_minutes": 3,
+      "path": "research/karamazoo_topfluc_bob_2026_chart.html"
+    },
     {
       "slug": "2026-12-06-peakpunting-research-hub",
       "title": "V6 Meta-Stack & Clean-Slate V5 \u2014 Research Hub Overview",

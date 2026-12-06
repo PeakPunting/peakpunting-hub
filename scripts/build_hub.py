@@ -654,16 +654,19 @@ def build_research() -> int:
         dm = re.match(r"^(20\d{2}-\d{2}-\d{2})", html_file.stem)
         date_str = dm.group(1) if dm else dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
         parsed_date = dt.date.fromisoformat(date_str)
+        sub_m = re.search(r'<div[^>]*class=["\'][^"\']*\bsub\b[^"\']*["\'][^>]*>(.*?)</div>', head_snip, re.IGNORECASE | re.DOTALL)
+        meta_m = re.search(r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', head_snip, re.IGNORECASE)
+        summary = strip_tags(sub_m.group(1)) if sub_m else (strip_tags(meta_m.group(1)) if meta_m else title)
         articles.append({
             "slug": html_file.stem,
             "title": title,
             "date": date_str,
             "display_date": parsed_date.strftime("%d %b %Y"),
             "year": parsed_date.year,
-            "category": "Research",
+            "category": "Performance & Audit",
             "author": "PeakPunting (@peakpunting)",
-            "summary": title,
-            "tags": [],
+            "summary": summary,
+            "tags": ["Interactive Chart"],
             "featured": False,
             "read_minutes": 3,
             "path": f"research/{html_file.name}",
