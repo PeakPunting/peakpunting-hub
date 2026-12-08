@@ -1,9 +1,25 @@
 {
-  "generated_at": "2026-12-08T05:45:37Z",
-  "count": 6,
-  "latest": "archive/2026-12-08.html",
-  "latest_date": "2026-12-08",
+  "generated_at": "2026-12-08T07:21:57Z",
+  "count": 7,
+  "latest": "archive/2026-12-09-early.html",
+  "latest_date": "2026-12-09",
   "cards": [
+    {
+      "date": "2026-12-09",
+      "edition": "early",
+      "display_date": "09 Dec 2026",
+      "weekday": "Wed",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
+      "title": "Peak Punting Race Day Hub \u2014 09-12-2026",
+      "headline": "ALL 8 MEETINGS \u2014 09/12/2026 (59 Races)",
+      "meetings": 8,
+      "races": 59,
+      "tickets": null,
+      "path": "archive/2026-12-09-early.html",
+      "size_kb": 1031.9
+    },
     {
       "date": "2026-12-08",
       "edition": null,
