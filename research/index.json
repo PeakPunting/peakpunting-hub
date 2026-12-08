@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-08T04:14:09Z",
-  "count": 2,
+  "generated_at": "2026-12-08T05:45:10Z",
+  "count": 3,
   "latest": "research/karamazoo_topfluc_bob_2026_chart.html",
   "articles": [
     {
@@ -18,6 +18,26 @@
       "featured": false,
       "read_minutes": 3,
       "path": "research/karamazoo_topfluc_bob_2026_chart.html"
+    },
+    {
+      "slug": "2026-12-08-staking-and-betting-user-guide",
+      "title": "Peak Punting \u2014 Complete Ratings, Selections & Staking User Guide",
+      "date": "2026-12-08",
+      "display_date": "08 Dec 2026",
+      "year": 2026,
+      "category": "Strategy & Staking",
+      "author": "PeakPunting (@peakpunting)",
+      "summary": "How to use AU-V5.3 & NZ-V2 ratings, the 3-Tier Nested Pyramid (Sniper, Pro, Wide), 5 / Rated Price staking, and the 5-minute daily execution routine.",
+      "tags": [
+        "User Guide",
+        "Staking",
+        "3-Tier Pyramid",
+        "AU-V5.3",
+        "NZ-V2"
+      ],
+      "featured": true,
+      "read_minutes": 15,
+      "path": "research/2026-12-08-staking-and-betting-user-guide.html"
     },
     {
       "slug": "2026-12-06-peakpunting-research-hub",

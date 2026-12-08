@@ -385,17 +385,25 @@ def parse_frontmatter(raw: str) -> tuple[dict[str, str], str]:
 
 
 def _inline_md(text: str) -> str:
-    """Convert inline markdown (code, links, bold, italic) safely."""
+    """Convert inline markdown (code, math, links, bold, italic) safely."""
     placeholders: list[str] = []
 
     def _save_code(m: re.Match) -> str:
         idx = len(placeholders)
+        code_txt = m.group(1).replace(r"\$", "$")
         placeholders.append(
-            f'<code class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-mono text-[0.88em]">{html_lib.escape(m.group(1))}</code>'
+            f'<code class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--primary)] font-mono text-[0.88em]">{html_lib.escape(code_txt)}</code>'
         )
-        return f"\x00CODE{idx}\x00"
+        return f"\x00PH{idx}\x00"
+
+    def _save_math(m: re.Match) -> str:
+        idx = len(placeholders)
+        placeholders.append(f'<span class="math-block">{html_lib.escape(m.group(0))}</span>')
+        return f"\x00PH{idx}\x00"
 
     text = re.sub(r"`([^`]+)`", _save_code, text)
+    text = re.sub(r"\$\$.+?\$\$", _save_math, text)
+    text = text.replace(r"\$", "$")
     text = html_lib.escape(text)
     text = re.sub(
         r"\[([^\]]+)\]\((https?://[^)\s]+|[^)\s]+)\)",
@@ -405,8 +413,17 @@ def _inline_md(text: str) -> str:
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
     for idx, val in enumerate(placeholders):
-        text = text.replace(f"\x00CODE{idx}\x00", val)
+        text = text.replace(f"\x00PH{idx}\x00", val)
     return text
+
+
+ALERT_STYLES = {
+    "NOTE": ("border-[var(--primary)] bg-[var(--content)]", "text-[var(--primary)]", "NOTE"),
+    "TIP": ("border-[#10b981] bg-[rgba(16,185,129,0.08)]", "text-[#10b981]", "TIP"),
+    "IMPORTANT": ("border-[#a78bfa] bg-[rgba(167,139,250,0.08)]", "text-[#a78bfa]", "IMPORTANT"),
+    "WARNING": ("border-[#f59e0b] bg-[rgba(245,158,11,0.08)]", "text-[#f59e0b]", "WARNING"),
+    "CAUTION": ("border-[#f43f5e] bg-[rgba(244,63,94,0.08)]", "text-[#f43f5e]", "CAUTION"),
+}
 
 
 def md_to_html(md_text: str) -> str:
@@ -422,19 +439,33 @@ def md_to_html(md_text: str) -> str:
             i += 1
             continue
 
-        # Fenced code block
+        # Standalone display math block $$...$$
+        if stripped.startswith("$$") and stripped.endswith("$$") and len(stripped) > 4:
+            out.append(f'<div class="my-3 overflow-x-auto text-center">{html_lib.escape(stripped)}</div>')
+            i += 1
+            continue
+
+        # Fenced code block (including mermaid)
         if stripped.startswith("```"):
+            lang = stripped[3:].strip().lower()
             code_lines: list[str] = []
             i += 1
             while i < len(lines) and not lines[i].strip().startswith("```"):
-                code_lines.append(html_lib.escape(lines[i]))
+                code_lines.append(lines[i])
                 i += 1
             i += 1
-            out.append(
-                '<pre class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto text-xs font-mono leading-relaxed my-3"><code>'
-                + "\n".join(code_lines)
-                + "</code></pre>"
-            )
+            if lang == "mermaid":
+                out.append(
+                    '<div class="my-4 p-4 rounded-xl bg-[var(--content)] border border-[var(--border)] overflow-x-auto"><pre class="mermaid text-center">'
+                    + html_lib.escape("\n".join(code_lines))
+                    + "</pre></div>"
+                )
+            else:
+                out.append(
+                    '<pre class="p-3.5 rounded-lg bg-[var(--content)] border border-[var(--border)] overflow-x-auto text-xs font-mono leading-relaxed my-3"><code>'
+                    + html_lib.escape("\n".join(code_lines))
+                    + "</code></pre>"
+                )
             continue
 
         # Horizontal rule
@@ -457,17 +488,29 @@ def md_to_html(md_text: str) -> str:
             i += 1
             continue
 
-        # Blockquote
+        # Blockquote / GitHub Alert
         if stripped.startswith(">"):
             bq: list[str] = []
             while i < len(lines) and lines[i].strip().startswith(">"):
-                bq.append(_inline_md(lines[i].strip().lstrip(">").strip()))
+                bq.append(lines[i].strip().lstrip(">").strip())
                 i += 1
-            out.append(
-                '<blockquote class="border-l-4 border-[var(--primary)] bg-[var(--content)] px-4 py-2.5 rounded-r-lg my-3 text-sm text-[var(--muted-foreground)]">'
-                + "<br/>".join(bq)
-                + "</blockquote>"
-            )
+            alert_m = re.match(r"^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$", bq[0], re.IGNORECASE) if bq else None
+            if alert_m:
+                kind = alert_m.group(1).upper()
+                box_cls, lbl_cls, lbl = ALERT_STYLES[kind]
+                rest = ([alert_m.group(2)] if alert_m.group(2) else []) + bq[1:]
+                body_joined = "<br/>".join(_inline_md(x) for x in rest if x)
+                out.append(
+                    f'<div class="border-l-4 {box_cls} px-4 py-3 rounded-r-lg my-4 text-sm leading-relaxed">'
+                    f'<div class="font-mono text-[11px] font-extrabold uppercase tracking-wider mb-1 {lbl_cls}">{lbl}</div>'
+                    f'<div class="text-[var(--foreground)]">{body_joined}</div></div>'
+                )
+            else:
+                out.append(
+                    '<blockquote class="border-l-4 border-[var(--primary)] bg-[var(--content)] px-4 py-2.5 rounded-r-lg my-3 text-sm text-[var(--muted-foreground)]">'
+                    + "<br/>".join(_inline_md(x) for x in bq)
+                    + "</blockquote>"
+                )
             continue
 
         # Markdown table
@@ -490,25 +533,37 @@ def md_to_html(md_text: str) -> str:
             )
             continue
 
-        # Unordered / Ordered list
+        # Unordered / Ordered list (supports indented sub-items)
         if re.match(r"^[-*]\s+", stripped) or re.match(r"^\d+\.\s+", stripped):
             is_ol = bool(re.match(r"^\d+\.\s+", stripped))
             tag = "ol" if is_ol else "ul"
             list_cls = "list-decimal" if is_ol else "list-disc"
             items: list[str] = []
-            pat = r"^\d+\.\s+(.*)$" if is_ol else r"^[-*]\s+(.*)$"
             while i < len(lines):
-                lm = re.match(pat, lines[i].strip())
-                if not lm:
+                raw_ln = lines[i]
+                st_ln = raw_ln.strip()
+                if not st_ln:
                     break
-                items.append(f'<li class="leading-relaxed">{_inline_md(lm.group(1))}</li>')
-                i += 1
-            out.append(f'<{tag} class="{list_cls} pl-5 space-y-1.5 my-3 text-sm sm:text-[15px]">{"".join(items)}</{tag}>')
+                indent = len(raw_ln) - len(raw_ln.lstrip(" "))
+                lm_top = re.match(r"^(?:\d+\.|[-*])\s+(.*)$", st_ln)
+                if lm_top:
+                    if indent >= 2 and items:
+                        items[-1] += f'<div class="pl-4 mt-1 text-xs sm:text-sm text-[var(--muted-foreground)]">&bull; {_inline_md(lm_top.group(1))}</div>'
+                    else:
+                        items.append(_inline_md(lm_top.group(1)))
+                    i += 1
+                elif indent >= 2 and items:
+                    items[-1] += f" {_inline_md(st_ln)}"
+                    i += 1
+                else:
+                    break
+            li_html = "".join(f'<li class="leading-relaxed">{it}</li>' for it in items)
+            out.append(f'<{tag} class="{list_cls} pl-5 space-y-1.5 my-3 text-sm sm:text-[15px]">{li_html}</{tag}>')
             continue
 
         # Paragraph
         para: list[str] = []
-        while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4}\s|```|>|[-*]\s|\d+\.\s|[-*_]{3,})", lines[i].strip()):
+        while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,4}\s|```|>|[-*]\s|\d+\.\s|[-*_]{3,}|\$\$)", lines[i].strip()):
             para.append(lines[i].strip())
             i += 1
         out.append(f'<p class="text-sm sm:text-[15px] leading-relaxed my-3 text-[var(--foreground)]">{_inline_md(" ".join(para))}</p>')
@@ -555,6 +610,23 @@ def render_research_article(md_path: Path) -> dict:
         for t in tags
     )
 
+    extra_head = ""
+    extra_scripts = ""
+    if 'class="mermaid' in body_html:
+        extra_scripts += (
+            '<script type="module">\n'
+            'import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";\n'
+            'mermaid.initialize({ startOnLoad: true, theme: "dark" });\n'
+            '</script>\n'
+        )
+    if "$$" in body_html:
+        extra_head += '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />\n'
+        extra_scripts += (
+            '<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>\n'
+            '<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" '
+            'onload="renderMathInElement(document.body,{delimiters:[{left:\'$$\',right:\'$$\',display:true}],ignoredTags:[\'script\',\'noscript\',\'style\',\'textarea\',\'pre\',\'code\']});"></script>\n'
+        )
+
     page_html = f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -570,7 +642,7 @@ def render_research_article(md_path: Path) -> dict:
 <link rel="apple-touch-icon" href="../icons/icon-192.png" />
 <title>{html_lib.escape(title)} — PeakPunting Research</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>
+{extra_head}<style>
 :root,[data-theme="dark"]{{--background:#0a0d12;--foreground:#f1f5f9;--card:#11161f;--content:#161d2a;--muted-foreground:#8b98ab;--border:#253145;--card-border:#1c2433;--primary:#38bdf8;--primary-foreground:#05131d;--secondary:#152538;--secondary-foreground:#7dd3fc;--accent:rgba(56,189,248,.12);--success:#10b981;}}
 [data-theme="light"]{{--background:#f3f6fa;--foreground:#0f172a;--card:#ffffff;--content:#f8fafc;--muted-foreground:#475569;--border:#cbd5e1;--card-border:#e2e8f0;--primary:#0284c7;--primary-foreground:#ffffff;--secondary:#e0f2fe;--secondary-foreground:#0369a1;--accent:#e0f2fe;--success:#059669;}}
 body{{background:var(--background);color:var(--foreground);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:max(24px,env(safe-area-inset-bottom));}}
@@ -610,7 +682,7 @@ body{{background:var(--background);color:var(--foreground);font-family:ui-sans-s
 const tb=document.getElementById("theme-toggle-btn");
 if(tb)tb.addEventListener("click",()=>{{const d=document.documentElement.getAttribute("data-theme")==="dark";const m=d?"light":"dark";document.documentElement.setAttribute("data-theme",m);document.body.setAttribute("data-theme",m);tb.textContent=d?"☾ Dark Mode":"☀ Light Mode";}});
 </script>
-</body>
+{extra_scripts}</body>
 </html>
 """
     out_path = RESEARCH_DIR / f"{slug}.html"
