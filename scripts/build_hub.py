@@ -66,6 +66,22 @@ ARCHIVE_BTN_HTML = (
     'title="Browse historical raceday archive">&#128197; Archive</a>'
 )
 
+CF_ANALYTICS_SNIPPET = (
+    "<!-- Cloudflare Web Analytics -->"
+    "<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' "
+    'data-cf-beacon=\'{"token": "b51ac2c1212445f3b3f209a8c5287ca2"}\'></script>'
+    "<!-- End Cloudflare Web Analytics -->"
+)
+
+
+def inject_analytics(content: str) -> str:
+    """Idempotently inject Cloudflare Web Analytics before </body>."""
+    if "static.cloudflareinsights.com/beacon.min.js" in content:
+        return content
+    if "</body>" in content:
+        return content.replace("</body>", CF_ANALYTICS_SNIPPET + "\n</body>", 1)
+    return content + "\n" + CF_ANALYTICS_SNIPPET
+
 
 def detect_date(filename: str, content: str) -> str:
     """Return YYYY-MM-DD detected from filename or HTML title/headline."""
@@ -169,7 +185,7 @@ def patch_card_html(content: str) -> str:
             1,
         )
 
-    return content
+    return inject_analytics(content)
 
 
 def strip_tags(raw: str) -> str:
@@ -682,7 +698,7 @@ body{{background:var(--background);color:var(--foreground);font-family:ui-sans-s
 const tb=document.getElementById("theme-toggle-btn");
 if(tb)tb.addEventListener("click",()=>{{const d=document.documentElement.getAttribute("data-theme")==="dark";const m=d?"light":"dark";document.documentElement.setAttribute("data-theme",m);document.body.setAttribute("data-theme",m);tb.textContent=d?"☾ Dark Mode":"☀ Light Mode";}});
 </script>
-{extra_scripts}</body>
+{extra_scripts}{CF_ANALYTICS_SNIPPET}</body>
 </html>
 """
     out_path = RESEARCH_DIR / f"{slug}.html"
@@ -720,6 +736,9 @@ def build_research() -> int:
         if html_file.name in rendered_htmls or html_file.name == "index.html":
             continue
         raw = html_file.read_text(encoding="utf-8", errors="replace")
+        patched_raw = inject_analytics(raw)
+        if patched_raw != raw:
+            html_file.write_text(patched_raw, encoding="utf-8")
         head_snip = raw[:20000]
         tm = re.search(r"<title[^>]*>(.*?)</title>", head_snip, re.IGNORECASE | re.DOTALL)
         title = strip_tags(tm.group(1)) if tm else html_file.stem.replace("-", " ").title()
