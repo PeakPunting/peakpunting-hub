@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T22:20:07Z",
+  "generated_at": "2026-12-10T01:54:47Z",
   "count": 9,
   "latest": "archive/2026-12-10.html",
   "latest_date": "2026-12-10",
@@ -12,13 +12,13 @@
       "year": 2026,
       "month": 12,
       "month_name": "December",
-      "title": "V6 & V5 Mobile Raceday Hub \u2014 10/12/2026 (6 Meetings)",
-      "headline": "V6 & V5 Mobile Raceday Hub \u2014 10/12/2026 (6 Meetings)",
+      "title": "Peak Punting \u2014 10 Dec 2026 (AU + NZ)",
+      "headline": "ALL 6 MEETINGS \u2014 10/12/2026 (47 Races)",
       "meetings": 6,
-      "races": null,
-      "tickets": 0,
+      "races": 47,
+      "tickets": null,
       "path": "archive/2026-12-10.html",
-      "size_kb": 917.3
+      "size_kb": 887.0
     },
     {
       "date": "2026-12-09",
