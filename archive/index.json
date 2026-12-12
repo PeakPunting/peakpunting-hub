@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-11T22:50:44Z",
-  "count": 12,
+  "generated_at": "2026-12-12T00:06:22Z",
+  "count": 13,
   "latest": "archive/2026-12-12.html",
   "latest_date": "2026-12-12",
   "cards": [
@@ -12,12 +12,28 @@
       "year": 2026,
       "month": 12,
       "month_name": "December",
+      "title": "V6 & V5 Mobile Raceday Hub \u2014 12/12/2026 (17 Meetings)",
+      "headline": "V6 & V5 Mobile Raceday Hub \u2014 12/12/2026 (17 Meetings)",
+      "meetings": 17,
+      "races": null,
+      "tickets": null,
+      "path": "archive/2026-12-12.html",
+      "size_kb": 2222.5
+    },
+    {
+      "date": "2026-12-12",
+      "edition": "early",
+      "display_date": "12 Dec 2026",
+      "weekday": "Sat",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
       "title": "Peak Punting Raceday \u2014 Sat 12 Dec 2026",
       "headline": "ALL 17 MEETINGS \u2014 12/12/2026 (133 Races)",
       "meetings": 17,
       "races": 133,
       "tickets": null,
-      "path": "archive/2026-12-12.html",
+      "path": "archive/2026-12-12-early.html",
       "size_kb": 2194.8
     },
     {
