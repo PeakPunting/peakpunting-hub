@@ -1049,7 +1049,8 @@ function renderSpeedmap(m,race){
         else if(isPro&&pInfo&&(pInfo.status==="against"||pInfo.isTrap))tone="is-wide";
         const sel=h.tab===selTab?"is-sel":"";
         const tacHtml=h.tac==="PUSH"?'<span class="zsm-tac push">&#9889; PUSH</span>':(h.tac==="SIT"?'<span class="zsm-tac sit">&#8600; SIT</span>':"");
-        const closerHtml=h.vct==="CLOSER"?`<span class="px-1 rounded text-[9px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">&#128640; L600${h.vl6!=null?" "+h.vl6.toFixed(2)+"s":""}</span>`:"";
+        const vtfL=h.vl6!=null?(-h.vl6*6.0):null;
+        const closerHtml=h.vct==="CLOSER"?`<span class="px-1 rounded text-[9px] font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">&#128640; ${vtfL!=null?(vtfL>=0?"+":"")+vtfL.toFixed(2)+"L VTF":"VTF"}</span>`:"";
         const shHtml=h.vsh>0?`<span class="px-1 rounded text-[9px] font-mono font-bold bg-emerald-500/20 text-[var(--success)]">&uarr;${h.vsh}</span>`:(h.vsh<0?`<span class="px-1 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-[var(--warning)]">&darr;${Math.abs(h.vsh)}</span>`:"");
         const wmVal=isPro&&pInfo?pInfo.wideM:(h.vwm||0);
         const wmHtml=wmVal>=2.0?`<span class="px-1 rounded text-[9px] font-mono ${wmVal>=4.2?"bg-red-500/20 text-[var(--error)]":"bg-amber-500/15 text-[var(--warning)]"}">+${wmVal.toFixed(1)}m</span>`:"";
@@ -1060,7 +1061,7 @@ function renderSpeedmap(m,race){
         const bpTxt=(h.bp==null?"—":h.bp)+(h.eg!=null&&h.bp!=null&&h.eg!==h.bp?"&rarr;"+h.eg:"");
         const px=isPro&&pInfo?("Sim $"+(pInfo.simFair<100?pInfo.simFair.toFixed(2):Math.round(pInfo.simFair))):(h.lo!=null?("$"+Number(h.lo).toFixed(2)):("$"+h.fr.toFixed(2)));
         const metaRow=(shHtml||wmHtml||proTags||tacHtml||closerHtml)?`<div class="flex flex-wrap items-center gap-1 mt-0.5">${shHtml}${wmHtml}${proTags}${tacHtml}${closerHtml}</div>`:"";
-        const clTip=(h.vl6!=null?" | L600m vs avg: "+(h.vl6>0?"+":"")+h.vl6.toFixed(2)+"s":"")+(h.vg4!=null?" | 400m->Fin: "+(h.vg4>0?"+":"")+h.vg4.toFixed(1)+" pos":"");
+        const clTip=(vtfL!=null?" | L600m: "+(vtfL>=0?"+":"")+vtfL.toFixed(2)+"L VTF ("+(h.vl6>0?"+":"")+h.vl6.toFixed(2)+"s)":"")+(h.vg4!=null?" | 400m->Fin: "+(h.vg4>0?"+":"")+h.vg4.toFixed(1)+" pos":"");
         return `<div class="zsm-cell"><button type="button" class="sm-chip zsm-pill ${tone} ${sel}" data-tab="${h.tab}" title="${esc(h.horse)} | Gate ${bpTxt} | Espd ${esc(h.espd)}${h.vp4!=null?" | L3 PIR: "+h.vp4:""}${clTip} | V5.2 Fair $${h.fr.toFixed(2)}"><div class="zsm-top"><span class="zsm-num">${h.tab}</span><span class="zsm-name">${esc(h.horse)}</span></div><div class="zsm-sub"><span>G${bpTxt} &middot; ${esc(h.espd)}</span><strong>${px}</strong></div>${metaRow}</button></div>`;
       }).join("")+`</div>`;
   }
