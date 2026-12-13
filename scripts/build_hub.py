@@ -50,6 +50,19 @@ MONTH_MAP = {
     "dec": 12, "december": 12,
 }
 
+RESULTS_SHEET_URL = (
+    "https://docs.google.com/spreadsheets/d/1EZ0BL9PVbNjV6ZEnL3XECDi6TUWt9Ow4wzAVyBy4YTw/edit"
+)
+
+RESULTS_BTN_HTML = (
+    f'<a id="pp-results-link" href="{RESULTS_SHEET_URL}" '
+    'target="_blank" rel="noopener noreferrer" '
+    'class="touch-target px-3 py-1 rounded-full border border-[#10b981] '
+    'bg-[var(--content)] hover:bg-[var(--accent)] text-[#10b981] '
+    'font-bold cursor-pointer no-underline" '
+    'title="Open Peak Punting Live Results in Google Sheets">&#128202; Results</a>'
+)
+
 RESEARCH_BTN_HTML = (
     '<a id="pp-research-link" href="../research.html" '
     'class="touch-target px-3 py-1 rounded-full border border-[var(--border)] '
@@ -155,9 +168,14 @@ def patch_card_html(content: str) -> str:
         elif "</head>" in content:
             content = content.replace("</head>", pwa_block + "\n</head>", 1)
 
-    # 3. Inject Archive & Research link buttons if not already present
+    # 3. Inject Results, Research & Archive link buttons if not already present
+    has_results = (
+        'id="pp-results-link"' in content
+        or "1EZ0BL9PVbNjV6ZEnL3XECDi6TUWt9Ow4wzAVyBy4YTw" in content
+    )
     if 'id="pp-archive-link"' not in content:
-        nav_btns = RESEARCH_BTN_HTML + "\n        " + ARCHIVE_BTN_HTML
+        btns = ([] if has_results else [RESULTS_BTN_HTML]) + [RESEARCH_BTN_HTML, ARCHIVE_BTN_HTML]
+        nav_btns = "\n        ".join(btns)
         if '<button id="export-csv-btn"' in content:
             content = content.replace(
                 '<button id="export-csv-btn"',
@@ -173,17 +191,24 @@ def patch_card_html(content: str) -> str:
         elif "</body>" in content:
             floating = (
                 '<div style="position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:6px">'
-                + RESEARCH_BTN_HTML
-                + ARCHIVE_BTN_HTML
+                + "".join(btns)
                 + "</div>\n</body>"
             )
             content = content.replace("</body>", floating, 1)
-    elif 'id="pp-research-link"' not in content:
-        content = content.replace(
-            '<a id="pp-archive-link"',
-            RESEARCH_BTN_HTML + '\n        <a id="pp-archive-link"',
-            1,
-        )
+    else:
+        if 'id="pp-research-link"' not in content:
+            content = content.replace(
+                '<a id="pp-archive-link"',
+                RESEARCH_BTN_HTML + '\n        <a id="pp-archive-link"',
+                1,
+            )
+        if not has_results:
+            anchor = '<a id="pp-research-link"' if '<a id="pp-research-link"' in content else '<a id="pp-archive-link"'
+            content = content.replace(
+                anchor,
+                RESULTS_BTN_HTML + "\n        " + anchor,
+                1,
+            )
 
     return inject_analytics(content)
 
@@ -674,6 +699,7 @@ body{{background:var(--background);color:var(--foreground);font-family:ui-sans-s
     <div class="flex flex-wrap items-center gap-2 text-xs">
       <a href="../research.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&larr; All Research</a>
       <a href="../index.html" class="px-3 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold no-underline">Latest Raceday</a>
+      <a href="{RESULTS_SHEET_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full border border-[#10b981] bg-[var(--content)] hover:bg-[var(--accent)] text-[#10b981] font-bold no-underline" title="Open Peak Punting Live Results in Google Sheets">&#128202; Results</a>
       <a href="../archive.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&#128197; Archive</a>
       <button id="theme-toggle-btn" class="px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)] font-bold cursor-pointer">&#9728; Light Mode</button>
     </div>
