@@ -582,9 +582,19 @@ function bafBadgeHtml(r,compact){
   return "";
 }
 
+const posMouldBadgeHtml=r=>{
+  if(!r||r.tpb==="TRK_AVOID"||r.trp)return "";
+  const isSleeve=Boolean(r.a4t||r.hrun||r.hwp||r.lsT||r.kz==="KARAMAZOO_A"||r.msig==="BET_TOP"||r.msig==="BET_WIDE");
+  const isValMould=(r.rk<=2&&r.fr<=6.0&&Number(r.alp||0)>=0&&r.lo!=null&&Number(r.lo)>=r.fr*1.20);
+  if(!isSleeve&&!isValMould)return "";
+  const trkLbl=r.tpb==="TRK_GOLD"?"GOLD Track":(r.tpb==="TRK_POS"?"POS Track":"NEU Track");
+  const why=isSleeve?"Official positive-EV sleeve qualifier":"Top-2 Value Mould (Fair <=$6, >=1.20x, alpha>=0, clean map)";
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap bg-[#059669] text-white" title="✓ +POS Mould (${trkLbl}): ${why}">&#10003; +POS</span>`;
+};
 const tierBadgesHtml=r=>{
   if(IS_V5){
-    let out=a4BadgeHtml(r,false);
+    let out=posMouldBadgeHtml(r);
+    const a4=a4BadgeHtml(r,false);if(a4)out+=(out?" ":"")+a4;
     const lsB=lsBadgeHtml(r,false,false);if(lsB)out+=(out?" ":"")+lsB;
     const hwp=heavyWpBadgeHtml(r,false);if(hwp)out+=(out?" ":"")+hwp;
     const hrun=hiddenRunBadgeHtml(r,false);if(hrun)out+=(out?" ":"")+hrun;
