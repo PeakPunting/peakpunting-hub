@@ -1,9 +1,25 @@
 {
-  "generated_at": "2026-12-12T22:01:27Z",
-  "count": 13,
-  "latest": "archive/2026-12-12.html",
-  "latest_date": "2026-12-12",
+  "generated_at": "2026-12-12T22:03:44Z",
+  "count": 14,
+  "latest": "archive/2026-12-13.html",
+  "latest_date": "2026-12-13",
   "cards": [
+    {
+      "date": "2026-12-13",
+      "edition": null,
+      "display_date": "13 Dec 2026",
+      "weekday": "Sun",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
+      "title": "V6 & V5 Mobile Raceday Hub \u2014 13/12/2026 (9 Meetings)",
+      "headline": "V6 & V5 Mobile Raceday Hub \u2014 13/12/2026 (9 Meetings)",
+      "meetings": 9,
+      "races": null,
+      "tickets": 0,
+      "path": "archive/2026-12-13.html",
+      "size_kb": 1232.0
+    },
     {
       "date": "2026-12-12",
       "edition": null,
