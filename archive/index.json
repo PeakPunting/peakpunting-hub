@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T03:09:22Z",
+  "generated_at": "2026-12-14T05:19:53Z",
   "count": 15,
   "latest": "archive/2026-12-14.html",
   "latest_date": "2026-12-14",
@@ -162,7 +162,7 @@
       "races": null,
       "tickets": 0,
       "path": "archive/2026-12-08.html",
-      "size_kb": 587.9
+      "size_kb": 587.7
     },
     {
       "date": "2026-12-07",
@@ -178,7 +178,7 @@
       "races": null,
       "tickets": 0,
       "path": "archive/2026-12-07.html",
-      "size_kb": 430.3
+      "size_kb": 430.2
     },
     {
       "date": "2026-12-06",
@@ -194,7 +194,7 @@
       "races": null,
       "tickets": 8,
       "path": "archive/2026-12-06.html",
-      "size_kb": 855.9
+      "size_kb": 855.8
     },
     {
       "date": "2026-12-05",
@@ -210,7 +210,7 @@
       "races": null,
       "tickets": 112,
       "path": "archive/2026-12-05.html",
-      "size_kb": 1866.3
+      "size_kb": 1866.2
     },
     {
       "date": "2026-12-05",
@@ -226,7 +226,7 @@
       "races": null,
       "tickets": 92,
       "path": "archive/2026-12-05-early.html",
-      "size_kb": 2035.5
+      "size_kb": 2035.4
     },
     {
       "date": "2026-12-04",
@@ -242,7 +242,7 @@
       "races": 82,
       "tickets": 61,
       "path": "archive/2026-12-04.html",
-      "size_kb": 1178.7
+      "size_kb": 1178.5
     }
   ]
 }
