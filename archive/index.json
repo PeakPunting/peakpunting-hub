@@ -1,6 +1,11 @@
 {
+<<<<<<< Updated upstream
   "generated_at": "2026-12-14T01:32:28Z",
   "count": 15,
+=======
+  "generated_at": "2026-12-14T01:53:38Z",
+  "count": 17,
+>>>>>>> Stashed changes
   "latest": "archive/2026-12-14.html",
   "latest_date": "2026-12-14",
   "cards": [
@@ -12,13 +17,45 @@
       "year": 2026,
       "month": 12,
       "month_name": "December",
+      "title": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (1 Meetings)",
+      "headline": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (1 Meetings)",
+      "meetings": 1,
+      "races": null,
+      "tickets": null,
+      "path": "archive/2026-12-14.html",
+      "size_kb": 368.2
+    },
+    {
+      "date": "2026-12-14",
+      "edition": "early-2",
+      "display_date": "14 Dec 2026",
+      "weekday": "Mon",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
       "title": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (2 Meetings)",
       "headline": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (2 Meetings)",
       "meetings": 2,
       "races": null,
       "tickets": null,
-      "path": "archive/2026-12-14.html",
+      "path": "archive/2026-12-14-early-2.html",
       "size_kb": 447.3
+    },
+    {
+      "date": "2026-12-14",
+      "edition": "early",
+      "display_date": "14 Dec 2026",
+      "weekday": "Mon",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
+      "title": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (2 Meetings)",
+      "headline": "V6 & V5 Mobile Raceday Hub \u2014 14/12/2026 (2 Meetings)",
+      "meetings": 2,
+      "races": null,
+      "tickets": null,
+      "path": "archive/2026-12-14-early.html",
+      "size_kb": 447.1
     },
     {
       "date": "2026-12-13",

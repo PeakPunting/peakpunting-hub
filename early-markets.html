@@ -290,6 +290,9 @@
       <button class="ctrl-btn" data-rmode="OVERLAY">Overlays (&gt;=1.20x)</button>
       <button class="ctrl-btn" id="btnRk1Ov" data-rmode="RK1_OVERLAY" title="Blind 2026 (N=3,682): +12.1% Early OPEN POT &amp; +2.4% Closing BSP POT">★ Top Rank Overlays (Rk#1 &gt;=1.20x) [5]</button>
       <input type="text" id="ratedSearch" placeholder="Search horse, jockey, trainer..." />
+      <button class="ctrl-btn odds-ref-btn" onclick="refreshSectorOdds('rated')" style="border-color:#10b981;background:rgba(16,185,129,0.18);color:#6ee7b7;">↻ Refresh Live Odds</button>
+      <button class="ctrl-btn" onclick="configOddsProxy()" title="Configure Live Odds Proxy URL">⚙</button>
+      <span class="odds-sync-msg muted" style="font-size:12px;"></span>
     </div>
     <div class="sub" id="ratedMeta" style="margin-bottom:12px;"></div>
     <div id="ratedCards"></div>
@@ -302,6 +305,8 @@
       <button class="ctrl-btn" data-f="FIRM">FIRMER (&gt;=1.20x)</button>
       <button class="ctrl-btn" data-f="YOUNG">2YO/3YO Only</button>
       <input type="text" id="firmSearch" placeholder="Filter venue or horse..." />
+      <button class="ctrl-btn odds-ref-btn" onclick="refreshSectorOdds('firmers')" style="border-color:#10b981;background:rgba(16,185,129,0.18);color:#6ee7b7;">↻ Refresh Big Firmers Odds</button>
+      <span class="odds-sync-msg muted" style="font-size:12px;"></span>
     </div>
     <div class="tbl-wrap">
       <table>
@@ -327,6 +332,8 @@
       <button class="ctrl-btn" data-y="2NDCAMP">1st-Up (2nd Camp)</button>
       <button class="ctrl-btn" data-y="OVERLAY">Overlays (&gt;=1.20x)</button>
       <input type="text" id="youngSearch" placeholder="Filter venue or horse..." />
+      <button class="ctrl-btn odds-ref-btn" onclick="refreshSectorOdds('young')" style="border-color:#10b981;background:rgba(16,185,129,0.18);color:#6ee7b7;">↻ Refresh Young Improvers Odds</button>
+      <span class="odds-sync-msg muted" style="font-size:12px;"></span>
     </div>
     <div class="tbl-wrap">
       <table>
@@ -349,6 +356,8 @@
       <button class="ctrl-btn active" data-fut-mode="TOP30">Top 30 Rated</button>
       <button class="ctrl-btn" data-fut-mode="OVERLAY">Overlays Only (&gt;=1.15x)</button>
       <input type="text" id="futSearch" placeholder="Search horse..." />
+      <button class="ctrl-btn odds-ref-btn" onclick="refreshSectorOdds('futures')" style="border-color:#10b981;background:rgba(16,185,129,0.18);color:#6ee7b7;">↻ Refresh Futures Odds</button>
+      <span class="odds-sync-msg muted" style="font-size:12px;"></span>
     </div>
     <div id="futMeta" class="sub" style="margin-bottom:10px;"></div>
     <div class="tbl-wrap">
@@ -840,6 +849,179 @@ document.getElementById("proofBody").innerHTML = proofOrder.map(([k, lbl]) => {
     </tr>
   `;
 }).join("");
+
+// Live Odds Refresh Engine (per sector: rated | firmers | young | futures)
+const DEFAULT_ODDS_PROXY = "https://peak-odds.billiamopunt.workers.dev";
+function getOddsProxy() {
+  let v = "";
+  try { v = String(window.localStorage.getItem("peak_odds_proxy_url") || "").trim(); } catch (_e) {}
+  return (v || DEFAULT_ODDS_PROXY).replace(/\/+$/, "");
+}
+function configOddsProxy() {
+  const cur = getOddsProxy();
+  const v = window.prompt("Cloudflare Worker Live Odds Proxy URL:", cur);
+  if (v !== null) {
+    const clean = String(v).trim().replace(/\/+$/, "");
+    try { if (clean) window.localStorage.setItem("peak_odds_proxy_url", clean); else window.localStorage.removeItem("peak_odds_proxy_url"); } catch (_e) {}
+    setSyncMsg("Proxy saved: " + getOddsProxy(), false);
+  }
+}
+function setSyncMsg(txt, isErr) {
+  document.querySelectorAll(".odds-sync-msg").forEach(el => {
+    el.textContent = txt;
+    el.style.color = isErr ? "#f87171" : "#6ee7b7";
+  });
+}
+function normVenJS(s) {
+  return String(s || "").toUpperCase().replace(/\(SPORTSBET|LADBROKES|SOUTHSIDE|PICKLEBET|THOMAS FARMS|RACECOURSE|PARKS?|TURF CLUB)\/g, " ").replace(/[^A-Z0-9]+/g, " ").trim();
+}
+function normHorseJS(s) {
+  return String(s || "").toUpperCase().replace(/\s*\([^)]*\)\s*/g, "").replace(/[^A-Z0-9]/g, "");
+}
+function updateRk1BtnCount() {
+  const btn = document.getElementById("btnRk1Ov");
+  if (!btn) return;
+  let c = 0;
+  (DATA.races || []).forEach(rc => (rc.runners || []).forEach(r => {
+    if (r.zw_rank === 1 && r.market_odds !== null && (r.overlay_ratio || 0) >= 1.20) c++;
+  }));
+  btn.textContent = "★ Top Rank Overlays (Rk#1 >=1.20x) [" + c + "]";
+}
+updateRk1BtnCount();
+
+async function refreshSectorOdds(sector) {
+  const proxy = getOddsProxy();
+  const btns = Array.from(document.querySelectorAll(".odds-ref-btn"));
+  btns.forEach(b => { b.disabled = true; b.style.opacity = "0.6"; });
+  setSyncMsg("Refreshing " + sector + " live odds...", false);
+  try {
+    if (sector === "futures") {
+      const rc = DATA.futures[Number(futSel.value) || 0];
+      if (!rc) throw new Error("No futures race selected.");
+      const mr = await fetch(proxy + "/meetings?date_from=" + encodeURIComponent(rc.race_date) + "&date_to=" + encodeURIComponent(rc.race_date) + "&category=T", { cache: "no-store" });
+      if (!mr.ok) throw new Error("Proxy HTTP " + mr.status);
+      const mj = await mr.json();
+      const ms = (mj && mj.data && mj.data.meetings) || [];
+      let evId = null;
+      const wantName = rc.race_name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      ms.forEach(m => (m.races || []).forEach(r => {
+        const rn = String(r.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        if (rn && (rn === wantName || rn.includes(wantName.slice(0, 14)) || wantName.includes(rn.slice(0, 14)))) evId = r.id;
+      }));
+      if (!evId) throw new Error("Futures event not found on proxy.");
+      const er = await fetch(proxy + "/events/" + encodeURIComponent(evId), { cache: "no-store" });
+      if (!er.ok) throw new Error("Event HTTP " + er.status);
+      const ej = await er.json();
+      const byH = {};
+      ((ej && ej.data && ej.data.runners) || []).forEach(rn => {
+        const fw = Number((rn.odds || {}).fixed_win || 0);
+        if (fw > 1.0) byH[normHorseJS(rn.name)] = Math.round(fw * 100) / 100;
+      });
+      let upd = 0;
+      rc.runners.forEach(rr => {
+        const fw = byH[normHorseJS(rr.horse)];
+        if (fw && fw > 1.0) {
+          rr.market_odds = fw;
+          rr.overlay_ratio = Math.round((fw / Math.max(rr.zw_fair_odds, 1.01)) * 1000) / 1000;
+          if (rr.open_odds && rr.open_odds > 1.0) rr.fluc_move = Math.round((rr.open_odds / fw) * 100) / 100;
+          upd++;
+        }
+      });
+      renderFutures();
+      const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      setSyncMsg("✓ Futures updated " + upd + " runners (" + tStr + ")", false);
+      return;
+    }
+
+    // Determine target races for rated / firmers / young
+    let targetRaces = [];
+    if (sector === "rated") {
+      const vVal = venueSelEl.value;
+      const rVal = raceSelEl.value;
+      targetRaces = racesList.filter(rc =>
+        (ratedDate === "ALL" || rc.meeting_date === ratedDate) &&
+        (vVal === "ALL" || (rc.venue + " (" + rc.state + ")") === vVal) &&
+        (rVal === "ALL" || String(rc.race_num) === rVal)
+      );
+    } else if (sector === "firmers") {
+      const keys = new Set(DATA.firmers.map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
+      targetRaces = racesList.filter(rc => keys.has(rc.meeting_date + "|" + rc.venue + "|" + rc.race_num));
+    } else if (sector === "young") {
+      const keys = new Set(DATA.young.map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
+      targetRaces = racesList.filter(rc => keys.has(rc.meeting_date + "|" + rc.venue + "|" + rc.race_num));
+    }
+    if (!targetRaces.length) throw new Error("No races match current filter.");
+
+    const uniqDates = Array.from(new Set(targetRaces.map(rc => rc.meeting_date)));
+    const mtgByDate = {};
+    await Promise.all(uniqDates.map(async d => {
+      const mr = await fetch(proxy + "/meetings?date_from=" + encodeURIComponent(d) + "&date_to=" + encodeURIComponent(d) + "&category=T", { cache: "no-store" });
+      if (!mr.ok) return;
+      const mj = await mr.json();
+      mtgByDate[d] = ((mj && mj.data && mj.data.meetings) || []).filter(x => ["AUS","AU"].includes(String(x.country || "").toUpperCase()));
+    }));
+
+    const jobs = [];
+    targetRaces.forEach(rc => {
+      const ms = mtgByDate[rc.meeting_date] || [];
+      const wantV = normVenJS(rc.venue);
+      const mtg = ms.find(m => normVenJS(m.name) === wantV) || ms.find(m => normVenJS(m.name).includes(wantV) || wantV.includes(normVenJS(m.name)));
+      if (!mtg || !Array.isArray(mtg.races)) return;
+      const lbRc = mtg.races.find(x => Number(x.race_number) === Number(rc.race_num));
+      if (lbRc && lbRc.id) jobs.push({ rc, evId: lbRc.id });
+    });
+    if (!jobs.length) throw new Error("No open live markets matched.");
+
+    let updCount = 0;
+    const priceLookup = {};
+    for (let i = 0; i < jobs.length; i += 6) {
+      const chunk = jobs.slice(i, i + 6);
+      await Promise.all(chunk.map(async ({ rc, evId }) => {
+        const er = await fetch(proxy + "/events/" + encodeURIComponent(evId), { cache: "no-store" });
+        if (!er.ok) return;
+        const ej = await er.json();
+        const byTab = {}, byName = {};
+        ((ej && ej.data && ej.data.runners) || []).forEach(rn => {
+          if (rn.is_scratched) return;
+          const fw = Number((rn.odds || {}).fixed_win || 0);
+          if (fw > 1.0) {
+            const v = Math.round(fw * 100) / 100;
+            byTab[Number(rn.runner_number)] = v;
+            byName[normHorseJS(rn.name)] = v;
+          }
+        });
+        let priced = 0;
+        (rc.runners || []).forEach(r => {
+          const fw = byTab[Number(r.tab_num)] || byName[normHorseJS(r.horse)];
+          if (fw && fw > 1.0) {
+            r.market_odds = fw;
+            r.overlay_ratio = Math.round((fw / Math.max(r.zw_fair_odds, 1.01)) * 1000) / 1000;
+            priceLookup[rc.meeting_date + "|" + rc.venue + "|" + rc.race_num + "|" + normHorseJS(r.horse)] = { fw, ov: r.overlay_ratio };
+            updCount++;
+          }
+          if (r.market_odds !== null && r.market_odds > 1.0) priced++;
+        });
+        rc.n_priced = priced;
+      }));
+    }
+    // Sync updated odds into Firmers & Young Improvers tables too
+    [DATA.firmers, DATA.young].forEach(arr => (arr || []).forEach(r => {
+      const hit = priceLookup[r.meeting_date + "|" + r.venue + "|" + r.race_num + "|" + normHorseJS(r.horse)];
+      if (hit) { r.market_odds = hit.fw; r.overlay_ratio = hit.ov; }
+    }));
+    buildDateButtons();
+    updateRk1BtnCount();
+    renderRated();
+    renderFirmers();
+    renderYoung();
+    const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    setSyncMsg("✓ Updated " + updCount + " odds across " + jobs.length + "R (" + tStr + ")", false);
+  } catch (err) {
+    setSyncMsg("⚠ " + (err && err.message ? err.message : String(err)), true);
+  } finally {
+    btns.forEach(b => { b.disabled = false; b.style.opacity = "1"; });
+  }
+}
 </script>
 </body>
 </html>
