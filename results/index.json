@@ -1,9 +1,15 @@
 {
-  "generated_at": "2026-12-14T09:36:20Z",
-  "count": 6,
-  "latest": "results/2026-12-13.html",
-  "latest_date": "2026-12-13",
+  "generated_at": "2026-12-14T11:42:03Z",
+  "count": 7,
+  "latest": "results/2026-12-14.html",
+  "latest_date": "2026-12-14",
   "reports": [
+    {
+      "date": "2026-12-14",
+      "display_date": "Mon 14 Dec 2026",
+      "title": "PeakPunting Hub \u2014 Comprehensive Results & Cumulative Ledger (Dec 8+)",
+      "path": "results/2026-12-14.html"
+    },
     {
       "date": "2026-12-13",
       "display_date": "Sun 13 Dec 2026",
