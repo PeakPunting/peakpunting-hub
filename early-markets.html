@@ -288,6 +288,7 @@
       <button class="ctrl-btn" data-rmode="AWAITING">Awaiting Fixed Odds</button>
       <button class="ctrl-btn" data-rmode="PRICED">Priced Only</button>
       <button class="ctrl-btn" data-rmode="OVERLAY">Overlays (&gt;=1.20x)</button>
+      <button class="ctrl-btn" id="btnRk1Ov" data-rmode="RK1_OVERLAY" title="Blind 2026 (N=3,682): +12.1% Early OPEN POT &amp; +2.4% Closing BSP POT">★ Top Rank Overlays (Rk#1 &gt;=1.20x) [5]</button>
       <input type="text" id="ratedSearch" placeholder="Search horse, jockey, trainer..." />
     </div>
     <div class="sub" id="ratedMeta" style="margin-bottom:12px;"></div>
@@ -593,6 +594,8 @@ function renderRated() {
     let runners = rc.runners || [];
     if (ratedMode === "OVERLAY") {
       runners = runners.filter(r => (r.overlay_ratio || 0) >= 1.20 && r.market_odds !== null);
+    } else if (ratedMode === "RK1_OVERLAY") {
+      runners = runners.filter(r => r.zw_rank === 1 && (r.overlay_ratio || 0) >= 1.20 && r.market_odds !== null);
     }
     if (q) {
       runners = runners.filter(r =>
