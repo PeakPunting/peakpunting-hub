@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-14T04:14:17Z",
+  "count": 6,
+  "latest": "results/2026-12-13.html",
+  "latest_date": "2026-12-13",
+  "reports": [
+    {
+      "date": "2026-12-13",
+      "display_date": "Sun 13 Dec 2026",
+      "title": "PeakPunting Hub \u2014 Comprehensive Results & Cumulative Ledger (Dec 8+)",
+      "path": "results/2026-12-13.html"
+    },
+    {
+      "date": "2026-12-12",
+      "display_date": "Sat 12 Dec 2026",
+      "title": "Peak Punting // Post-Race Quant Audit \u2014 Saturday 12 Dec 2026",
+      "path": "results/2026-12-12.html"
+    },
+    {
+      "date": "2026-12-11",
+      "display_date": "Fri 11 Dec 2026",
+      "title": "Peak Punting // Post-Race Quant Audit \u2014 Friday 11 Dec 2026",
+      "path": "results/2026-12-11.html"
+    },
+    {
+      "date": "2026-12-10",
+      "display_date": "Thu 10 Dec 2026",
+      "title": "Peak Punting // Post-Race Quant Audit \u2014 Thursday 10 Dec 2026",
+      "path": "results/2026-12-10.html"
+    },
+    {
+      "date": "2026-12-09",
+      "display_date": "Wed 09 Dec 2026",
+      "title": "Peak Punting // Post-Race Quant Audit \u2014 Wednesday 09 Dec 2026",
+      "path": "results/2026-12-09.html"
+    },
+    {
+      "date": "2026-12-08",
+      "display_date": "Tue 08 Dec 2026",
+      "title": "Peak Punting // Post-Race Quant Audit \u2014 Tuesday 08 Dec 2026",
+      "path": "results/2026-12-08.html"
+    }
+  ]
+}

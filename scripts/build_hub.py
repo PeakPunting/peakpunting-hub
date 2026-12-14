@@ -25,6 +25,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ARCHIVE_DIR = ROOT / "archive"
 INDEX_JSON = ARCHIVE_DIR / "index.json"
+RESULTS_DIR = ROOT / "results"
+RESULTS_INDEX = RESULTS_DIR / "index.json"
+ROOT_RESULTS = ROOT / "results.html"
 RESEARCH_DIR = ROOT / "research"
 RESEARCH_INDEX = RESEARCH_DIR / "index.json"
 ROOT_INDEX = ROOT / "index.html"
@@ -55,12 +58,11 @@ RESULTS_SHEET_URL = (
 )
 
 RESULTS_BTN_HTML = (
-    f'<a id="pp-results-link" href="{RESULTS_SHEET_URL}" '
-    'target="_blank" rel="noopener noreferrer" '
+    '<a id="pp-results-link" href="../results.html" '
     'class="touch-target px-3 py-1 rounded-full border border-[#10b981] '
     'bg-[var(--content)] hover:bg-[var(--accent)] text-[#10b981] '
     'font-bold cursor-pointer no-underline" '
-    'title="Open Peak Punting Live Results in Google Sheets">&#128202; Results</a>'
+    'title="Open Peak Punting Latest Results &amp; Archive">&#128202; Results</a>'
 )
 
 EARLY_MARKETS_BTN_HTML = (
@@ -872,8 +874,107 @@ def main() -> int:
     # 5. Build research articles & research/index.json
     res_count = build_research()
 
-    print(f"Indexed {len(cards)} card(s) and {res_count} research article(s). Latest: {index_payload['latest']}")
+    # 6. Build results archive index & root results.html redirector
+    rep_count = build_results()
+
+    print(f"Indexed {len(cards)} card(s), {rep_count} results report(s), and {res_count} research article(s). Latest card: {index_payload['latest']}")
     return 0
+
+
+def build_results() -> int:
+    """Index results/YYYY-MM-DD.html reports, write results/index.json, and update root results.html."""
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    iso_re = re.compile(r"^(20\d{2}-\d{2}-\d{2})(?:-[a-z0-9-]+)?\.html$")
+    files = sorted(
+        (p for p in RESULTS_DIR.iterdir() if p.is_file() and iso_re.match(p.name)),
+        key=lambda p: p.name,
+        reverse=True,
+    )
+    reports = []
+    for p in files:
+        m = iso_re.match(p.name)
+        d_str = m.group(1) if m else p.stem
+        try:
+            d_obj = dt.datetime.strptime(d_str, "%Y-%m-%d")
+            disp = d_obj.strftime("%a %d %b %Y")
+        except Exception:
+            disp = d_str
+        raw = p.read_text(encoding="utf-8", errors="ignore")[:8000]
+        tm = re.search(r"<title[^>]*>(.*?)</title>", raw, re.IGNORECASE | re.DOTALL)
+        title = html_lib.unescape(tm.group(1).strip()) if tm else f"Results Report — {disp}"
+        reports.append({
+            "date": d_str,
+            "display_date": disp,
+            "title": title,
+            "path": f"results/{p.name}",
+        })
+    latest = reports[0] if reports else None
+    payload = {
+        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "count": len(reports),
+        "latest": latest["path"] if latest else None,
+        "latest_date": latest["date"] if latest else None,
+        "reports": reports,
+    }
+    RESULTS_INDEX.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    if latest:
+        latest_path = latest["path"]
+        latest_label = f"{latest['display_date']} — {latest['title']}"
+        html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#080B10" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<title>PeakPunting Hub — Latest Results</title>
+<style>
+  :root {{ color-scheme: dark; }}
+  body {{ margin:0; min-height:100vh; display:grid; place-items:center; background:#080B10; color:#F1F5F9; font-family:Inter,system-ui,-apple-system,sans-serif; padding:24px; }}
+  .box {{ max-width:440px; width:100%; background:#111722; border:1px solid #243247; border-radius:16px; padding:28px 24px; text-align:center; }}
+  img {{ width:56px; height:56px; border-radius:14px; margin-bottom:14px; border:1px solid #243247; }}
+  h1 {{ margin:0 0 6px; font-size:18px; font-weight:700; }}
+  p {{ margin:0 0 18px; font-size:13px; color:#8B98AB; }}
+  .actions {{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }}
+  a {{ display:inline-block; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; text-decoration:none; }}
+  a.primary {{ background:#10B981; color:#04150E; }}
+  a.secondary {{ background:#0D121B; color:#F1F5F9; border:1px solid #243247; }}
+</style>
+<script>
+  (function () {{
+    var FALLBACK = {json.dumps(latest_path)};
+    fetch("results/index.json?t=" + Date.now(), {{ cache: "no-store" }})
+      .then(function (r) {{ return r.ok ? r.json() : Promise.reject(); }})
+      .then(function (data) {{
+        window.location.replace((data && data.latest) ? data.latest : FALLBACK);
+      }})
+      .catch(function () {{
+        window.location.replace(FALLBACK);
+      }});
+  }})();
+</script>
+</head>
+<body>
+  <div class="box">
+    <img src="icons/icon-192.png" alt="PeakPunting" />
+    <h1>Opening Latest Results Report&hellip;</h1>
+    <p>{html_lib.escape(latest_label)}</p>
+    <div class="actions">
+      <a class="primary" href="{latest_path}">Open Latest Results</a>
+      <a class="secondary" href="results-archive.html">&#128202; Results Archive</a>
+      <a class="secondary" href="index.html">Latest Raceday</a>
+    </div>
+  </div>
+</body>
+</html>
+"""
+        ROOT_RESULTS.write_text(html_doc, encoding="utf-8")
+    return len(reports)
 
 
 if __name__ == "__main__":

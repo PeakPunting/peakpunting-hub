@@ -34,8 +34,8 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add archive research index.html
-            git commit -m "Auto-update raceday archive & research index"
+            git add archive results research index.html results.html
+            git commit -m "Auto-update raceday archive, results & research index"
             git push origin HEAD:main
           fi
 
@@ -43,8 +43,9 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html results.html archive.html research.html manifest.json .nojekyll _site/
-          for f in futures.html early-markets.html; do [ -f "$f" ] && cp "$f" _site/; done
+          for f in futures.html early-markets.html results-archive.html; do [ -f "$f" ] && cp "$f" _site/; done
           cp -r icons archive research _site/
+          [ -d results ] && cp -r results _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
