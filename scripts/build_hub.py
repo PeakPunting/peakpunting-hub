@@ -63,6 +63,14 @@ RESULTS_BTN_HTML = (
     'title="Open Peak Punting Live Results in Google Sheets">&#128202; Results</a>'
 )
 
+EARLY_MARKETS_BTN_HTML = (
+    '<a id="pp-early-link" href="../early-markets.html" '
+    'class="touch-target px-3 py-1 rounded-full border border-[#f59e0b] '
+    'bg-[var(--content)] hover:bg-[var(--accent)] text-[#f59e0b] '
+    'font-bold cursor-pointer no-underline" '
+    'title="Open V5.3 Early Markets, Speed Maps, Big Firmers &amp; AU Futures">&#9889; Early Markets</a>'
+)
+
 RESEARCH_BTN_HTML = (
     '<a id="pp-research-link" href="../research.html" '
     'class="touch-target px-3 py-1 rounded-full border border-[var(--border)] '
@@ -168,13 +176,13 @@ def patch_card_html(content: str) -> str:
         elif "</head>" in content:
             content = content.replace("</head>", pwa_block + "\n</head>", 1)
 
-    # 3. Inject Results, Research & Archive link buttons if not already present
+    # 3. Inject Early Markets, Results, Research & Archive link buttons if not already present
     has_results = (
         'id="pp-results-link"' in content
         or "1EZ0BL9PVbNjV6ZEnL3XECDi6TUWt9Ow4wzAVyBy4YTw" in content
     )
     if 'id="pp-archive-link"' not in content:
-        btns = ([] if has_results else [RESULTS_BTN_HTML]) + [RESEARCH_BTN_HTML, ARCHIVE_BTN_HTML]
+        btns = [EARLY_MARKETS_BTN_HTML] + ([] if has_results else [RESULTS_BTN_HTML]) + [RESEARCH_BTN_HTML, ARCHIVE_BTN_HTML]
         nav_btns = "\n        ".join(btns)
         if '<button id="export-csv-btn"' in content:
             content = content.replace(
@@ -209,6 +217,15 @@ def patch_card_html(content: str) -> str:
                 RESULTS_BTN_HTML + "\n        " + anchor,
                 1,
             )
+        if 'id="pp-early-link"' not in content:
+            for anchor in ('<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
+                if anchor in content:
+                    content = content.replace(
+                        anchor,
+                        EARLY_MARKETS_BTN_HTML + "\n        " + anchor,
+                        1,
+                    )
+                    break
 
     return inject_analytics(content)
 
@@ -395,6 +412,7 @@ def write_root_index(latest_card: dict | None) -> None:
     <p>{html_lib.escape(latest_label)}</p>
     <div class="actions">
       <a class="primary" href="{latest_path}">Open Latest Card</a>
+      <a class="secondary" href="early-markets.html">&#9889; Early Markets</a>
       <a class="secondary" href="archive.html">Browse Archive</a>
     </div>
   </div>
@@ -699,6 +717,7 @@ body{{background:var(--background);color:var(--foreground);font-family:ui-sans-s
     <div class="flex flex-wrap items-center gap-2 text-xs">
       <a href="../research.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&larr; All Research</a>
       <a href="../index.html" class="px-3 py-1.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-bold no-underline">Latest Raceday</a>
+      <a href="../early-markets.html" class="px-3 py-1.5 rounded-full border border-[#f59e0b] bg-[var(--content)] hover:bg-[var(--accent)] text-[#f59e0b] font-bold no-underline" title="Open V5.3 Early Markets, Speed Maps, Big Firmers &amp; AU Futures">&#9889; Early Markets</a>
       <a href="{RESULTS_SHEET_URL}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full border border-[#10b981] bg-[var(--content)] hover:bg-[var(--accent)] text-[#10b981] font-bold no-underline" title="Open Peak Punting Live Results in Google Sheets">&#128202; Results</a>
       <a href="../archive.html" class="px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--content)] hover:bg-[var(--accent)] text-[var(--foreground)] font-semibold no-underline">&#128197; Archive</a>
       <button id="theme-toggle-btn" class="px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--content)] text-[var(--primary)] font-bold cursor-pointer">&#9728; Light Mode</button>

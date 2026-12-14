@@ -139,91 +139,121 @@
     background: rgba(11,15,23,0.55); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px;
   }
   .ex-card strong { color: #f8fafc; }
-  .smap {
-    padding: 12px 14px 14px;
-    background: linear-gradient(180deg, #0c1722 0%, #0a121b 100%);
+  /* Peak Punting Obsidian Pixel-Locked Pace-Zone Speed Map */
+  .zsm-shell {
+    padding: 11px 14px 13px;
+    background: #0b101b;
     border-bottom: 1px solid var(--border);
   }
-  .smap-hdr {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 10px; font-size: 11.5px; color: #cbd5e1; font-weight: 700;
+  .zsm-top-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
   }
-  .smap-track-wrap { overflow-x: auto; padding-bottom: 4px; }
-  .smap-pitch {
-    position: relative;
-    min-width: 660px;
-    background:
-      repeating-linear-gradient(90deg, rgba(16,185,129,0.05) 0px, rgba(16,185,129,0.05) 48px, rgba(6,78,59,0.08) 48px, rgba(6,78,59,0.08) 96px),
-      linear-gradient(180deg, #0b261b 0%, #0e3022 65%, #092117 100%);
-    border: 1px solid rgba(52,211,153,0.28);
-    border-bottom: 4px solid #e2e8f0;
-    border-radius: 10px 10px 6px 6px;
-    padding: 10px 12px 12px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+  .zsm-top-left {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   }
-  .smap-rail-lbl {
+  .zsm-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #94a3b8;
+  }
+  .zsm-dir-btn {
+    padding: 3px 9px; border-radius: 6px;
+    border: 1px solid var(--border); background: #131c2e; color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .zsm-dir-btn:hover { border-color: #38bdf8; background: #1a253d; }
+  .zsm-legend {
+    font-size: 10.5px; color: #64748b;
+  }
+  .zsm-wrap {
+    border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden; background: #0f1624;
+  }
+  .zsm-rail-line {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
-    color: rgba(167,243,208,0.72); margin-bottom: 8px; padding: 0 2px;
-  }
-  .smap-lanes {
-    display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 10px;
-    align-items: end;
-  }
-  .smap-lane {
-    background: rgba(8,18,14,0.42);
-    border-left: 1px dashed rgba(167,243,208,0.22);
-    border-radius: 8px; padding: 8px 8px 6px; min-height: 82px;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .smap-lane:first-child { border-left: none; }
-  .smap-lane.lead-lane {
+    padding: 5px 12px;
     background: rgba(16,185,129,0.10);
-    border-right: 3px solid rgba(250,204,21,0.75);
+    border-top: 2px solid #10b981;
+    border-bottom: 1px solid rgba(16,185,129,0.32);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; color: #10b981;
   }
-  .smap-lbl {
-    font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #a7f3d0;
-    font-weight: 800; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center;
+  .zsm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .zsm-row {
+    display: grid;
+    grid-template-columns: 62px repeat(4, minmax(145px, 1fr));
+    border-bottom: 1px solid rgba(37,50,74,0.65);
+    width: max-content; min-width: 100%;
   }
-  .smap-cnt {
-    background: rgba(15,23,42,0.7); color: #94a3b8; padding: 1px 6px; border-radius: 999px; font-size: 10px;
+  .zsm-row:last-child { border-bottom: none; }
+  .zsm-head { background: #0c1220; }
+  .zsm-lane {
+    position: sticky; left: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 700; color: #94a3b8;
+    background: #0c1220; border-right: 1px solid var(--border);
   }
-  .smap-chips { display: flex; flex-direction: column-reverse; gap: 5px; }
-  .smap-chip {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 4px 7px; border-radius: 7px;
-    font-size: 11.5px; font-weight: 700;
-    background: rgba(15,23,42,0.88); border: 1px solid rgba(148,163,184,0.32); color: #f1f5f9;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.28);
+  .zsm-lane.rail { color: #10b981; }
+  .zsm-ztitle {
+    padding: 7px 8px; text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.07em;
+    color: #94a3b8; text-transform: uppercase;
+    border-right: 1px solid rgba(37,50,74,0.65);
   }
-  .smap-chip.rk1 {
-    border-color: rgba(250,204,21,0.85);
-    background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(15,23,42,0.92));
-    color: #fef08a;
+  .zsm-ztitle:last-child { border-right: none; }
+  .zsm-ztitle.is-lead { color: #e2e8f0; }
+  .zsm-cell {
+    padding: 5px;
+    border-right: 1px solid rgba(37,50,74,0.65);
+    display: flex; align-items: stretch;
   }
-  .smap-chip.ov {
-    border-color: #10b981;
-    background: linear-gradient(90deg, rgba(16,185,129,0.26), rgba(15,23,42,0.92));
-    color: #6ee7b7;
-    box-shadow: 0 0 10px rgba(16,185,129,0.25);
+  .zsm-cell:last-child { border-right: none; }
+  .zsm-cell.empty { background: rgba(148,163,184,0.02); }
+  .zsm-pill {
+    width: 100%; display: flex; flex-direction: column; justify-content: space-between;
+    text-align: left; background: #131c2e; border: 1px solid #25324a;
+    border-radius: 7px; padding: 6px 7px; color: #f1f5f9;
+    transition: border-color 120ms ease;
   }
-  .smap-left { display: flex; align-items: center; gap: 5px; min-width: 0; }
-  .smap-num {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 20px; height: 20px; padding: 0 4px; border-radius: 5px;
-    background: #1e293b; color: #f8fafc; font-size: 10.5px; font-weight: 800;
-    border: 1px solid rgba(255,255,255,0.16);
+  .zsm-pill:hover { border-color: #38bdf8; }
+  .zsm-pill.is-back {
+    border-left: 3px solid #10b981;
+    background: rgba(16,185,129,0.12);
+    border-color: rgba(16,185,129,0.45);
   }
-  .smap-chip.ov .smap-num { background: #059669; color: #fff; border-color: #34d399; }
-  .smap-chip.rk1 .smap-num { background: #d97706; color: #fff; border-color: #fbbf24; }
-  .smap-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 112px; }
-  .smap-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 10.5px; }
-  .smap-bar { color: #94a3b8; font-weight: 700; }
-  .smap-fair { color: #34d399; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .hub-nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
-  .hub-nav a { text-decoration:none; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid var(--border); background:var(--panel); color:var(--muted); }
-  .hub-nav a:hover { color:var(--text); border-color:var(--accent); }
-  .hub-nav a.cur { background:rgba(16,185,129,0.18); color:#6ee7b7; border-color:#10b981; }
+  .zsm-pill.is-rk1 {
+    border-left: 3px solid #f59e0b;
+    background: rgba(245,158,11,0.10);
+    border-color: rgba(245,158,11,0.45);
+  }
+  .zsm-top { display: flex; align-items: flex-start; gap: 5px; margin-bottom: 4px; }
+  .zsm-num {
+    flex-shrink: 0; min-width: 19px; height: 19px; padding: 0 3px; border-radius: 4px;
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; font-weight: 700; display: grid; place-items: center;
+  }
+  .zsm-pill.is-back .zsm-num { border-color: #10b981; color: #6ee7b7; background: rgba(16,185,129,0.18); }
+  .zsm-pill.is-rk1 .zsm-num { border-color: #f59e0b; color: #fcd34d; background: rgba(245,158,11,0.18); }
+  .zsm-name { font-size: 11px; font-weight: 700; line-height: 1.2; word-break: break-word; color: #f8fafc; }
+  .zsm-sub {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px; color: #94a3b8;
+    padding-top: 3px; border-top: 1px dashed rgba(37,50,74,0.85);
+  }
+  .zsm-sub strong { color: #38bdf8; font-weight: 800; }
+  .zsm-pill.is-back .zsm-sub strong { color: #34d399; }
+  .zsm-pill.is-rk1 .zsm-sub strong { color: #fbbf24; }
+  @media (max-width: 640px) {
+    .zsm-row { grid-template-columns: 52px repeat(4, 134px); }
+  }
 </style>
 </head>
 <body>
@@ -245,10 +275,10 @@
       </div>
     </div>
     <div class="badge-row">
-      <span class="pill green">V5.3 Early Markets • 71.3% BSP Skill</span>
-      <span class="pill blue">Mon–Thu Rated Odds + Maps</span>
-      <span class="pill purple">2YO/3YO &lt;5 Runs</span>
-      <span class="pill amber">Live AU Futures</span>
+      <a class="pill blue" href="index.html" style="text-decoration:none;cursor:pointer;">Latest Raceday &rarr;</a>
+      <a class="pill green" href="results.html" style="text-decoration:none;cursor:pointer;">&#128202; Results</a>
+      <a class="pill purple" href="research.html" style="text-decoration:none;cursor:pointer;">&#128218; Research</a>
+      <a class="pill amber" href="archive.html" style="text-decoration:none;cursor:pointer;">&#128197; Archive</a>
     </div>
   </div>
 
@@ -521,15 +551,31 @@ function refreshRaceOptions() {
   if (rnums.map(String).includes(prevR)) raceSelEl.value = prevR;
 }
 
+const CW_STATES = new Set(["NSW", "QLD", "ACT"]);
+const dirOverrides = {};
+function isClockwiseState(st, venueKey) {
+  if (venueKey && dirOverrides[venueKey] !== undefined) return dirOverrides[venueKey];
+  return CW_STATES.has(String(st || "").trim().toUpperCase());
+}
+function toggleVenueDir(venueKey, st) {
+  const cur = isClockwiseState(st, venueKey);
+  dirOverrides[venueKey] = !cur;
+  renderRated();
+}
+
 function buildSpeedMapHtml(rc) {
   const allR = (rc.runners || []).slice().sort((a, b) => (a.map_proj_pos ?? 0.5) - (b.map_proj_pos ?? 0.5));
   if (!allR.length) return "";
+  const stCode = String(rc.state || "").trim().toUpperCase();
+  const venueKey = (rc.venue || "") + "|" + stCode;
+  const cw = isClockwiseState(stCode, venueKey);
+
   const paceP = Number(allR[0].map_pace_pressure || 0);
   const paceTxt = paceP >= 0.34 ? "HOT PACE" : (paceP >= 0.18 ? "MODERATE PACE" : "SOFT PACE");
   const paceCls = paceP >= 0.34 ? "t-deb" : (paceP >= 0.18 ? "t-src" : "t-firm");
   const loneLdr = allR.find(r => (r.map_is_lone_leader || 0) >= 0.35);
 
-  const buckets = { BACK: [], MID: [], "ON-PACE": [], LEAD: [] };
+  const buckets = { LEAD: [], "ON-PACE": [], MID: [], BACK: [] };
   allR.forEach(r => {
     const st = r.map_style || ((r.map_proj_pos ?? 0.5) <= 0.16 ? "LEAD" : ((r.map_proj_pos ?? 0.5) <= 0.38 ? "ON-PACE" : ((r.map_proj_pos ?? 0.5) <= 0.72 ? "MID" : "BACK")));
     (buckets[st] || buckets.MID).push(r);
@@ -539,47 +585,68 @@ function buildSpeedMapHtml(rc) {
     Object.keys(buckets).forEach(k => { buckets[k] = buckets[k].filter(x => x !== first); });
     buckets.LEAD.push(first);
   }
-  // Sort inside each lane by barrier ascending so inside draws sit closest to the bottom rail
+  // Sort inside each zone by barrier ascending so inside draws sit on the 1W Inside Running Rail
   Object.keys(buckets).forEach(k => {
     buckets[k].sort((a, b) => (a.barrier || 99) - (b.barrier || 99));
   });
 
   const soloBack = buckets.BACK.length === 1;
-  const laneOrder = [
-    ["BACK", soloBack ? "Solo Back" : "Backmarkers", false],
-    ["MID", "Midfield", false],
+  const cwZones = [
+    ["LEAD", loneLdr && buckets.LEAD.length === 1 ? "Lone Leader" : "Lead / Pace", true],
     ["ON-PACE", "On-Pace / Box", false],
-    ["LEAD", loneLdr && buckets.LEAD.length === 1 ? "Lone Leader" : "Lead / Pace", true]
+    ["MID", "Midfield", false],
+    ["BACK", soloBack ? "Solo Back" : "Backmarkers", false]
   ];
-  const lanesHtml = laneOrder.map(([key, title, isLead]) => {
-    const chips = (buckets[key] || []).map(r => {
-      const isOv = (r.overlay_ratio || 0) >= 1.20 && r.market_odds !== null;
-      const cls = isOv ? "smap-chip ov" : (r.zw_rank === 1 ? "smap-chip rk1" : "smap-chip");
-      const barTxt = r.barrier ? "<span class='smap-bar'>B" + r.barrier + "</span>" : "";
-      const fairTxt = "<span class='smap-fair'>" + fmtOdds(r.zw_fair_odds) + "</span>";
-      return "<div class='" + cls + "' title='Model Rk#" + r.zw_rank + " • Rated " + fmtOdds(r.zw_fair_odds) + (r.market_odds ? " vs Mkt " + fmtOdds(r.market_odds) : " • Awaiting Odds") + "'>" +
-        "<span class='smap-left'><span class='smap-num'>" + (r.tab_num || "?") + "</span><span class='smap-name'>" + esc(r.horse) + "</span></span>" +
-        "<span class='smap-right'>" + barTxt + fairTxt + "</span>" +
-      "</div>";
-    }).join("");
-    return "<div class='smap-lane " + (isLead ? "lead-lane" : "") + "'>" +
-      "<div class='smap-lbl'><span>" + esc(title) + "</span><span class='smap-cnt'>" + (buckets[key] || []).length + "</span></div>" +
-      "<div class='smap-chips'>" + (chips || "<span class='muted' style='font-size:11px;'>—</span>") + "</div>" +
-    "</div>";
-  }).join("");
+  // Clockwise (NSW/QLD/ACT): LEAD on LEFT -> BACK on RIGHT
+  // Anti-Clockwise (VIC/SA/WA/TAS/NT): BACK on LEFT -> LEAD on RIGHT
+  const zones = cw ? cwZones : cwZones.slice().reverse();
+  const maxL = Math.max(2, ...zones.map(z => (buckets[z[0]] || []).length));
 
-  return "<div class='smap'>" +
-    "<div class='smap-hdr'>" +
-      "<span>🗺️ Projected Turf Speed Map <span class='muted'>(Inside draws closest to white inner rail • Gold = Rk#1 • Green = >=1.20x Overlay)</span></span>" +
+  let rows = "<div class='zsm-row zsm-head'><div class='zsm-lane'>Lane</div>" +
+    zones.map(([key, title, isLead]) =>
+      "<div class='zsm-ztitle " + (isLead ? "is-lead" : "") + "'>" + esc(title) + " (" + (buckets[key] || []).length + ")</div>"
+    ).join("") + "</div>";
+
+  for (let li = 0; li < maxL; li++) {
+    const laneLbl = li === 0 ? "1W Rail" : ((li + 1) + "W");
+    rows += "<div class='zsm-row'><div class='zsm-lane " + (li === 0 ? "rail" : "") + "'>" + laneLbl + "</div>" +
+      zones.map(([key]) => {
+        const h = (buckets[key] || [])[li];
+        if (!h) return "<div class='zsm-cell empty'></div>";
+        const isOv = (h.overlay_ratio || 0) >= 1.20 && h.market_odds !== null;
+        const isRk1 = h.zw_rank === 1;
+        const tone = isOv ? "is-back" : (isRk1 ? "is-rk1" : "");
+        const barTxt = h.barrier ? ("B" + h.barrier) : "B—";
+        const px = fmtOdds(h.zw_fair_odds);
+        const rkStar = isRk1 ? "★ " : "";
+        const tip = esc(h.horse) + " | Gate " + barTxt + " | Model Rk#" + h.zw_rank +
+          " | Rated " + px + (h.market_odds ? " vs Live " + fmtOdds(h.market_odds) + " (" + fmtX(h.overlay_ratio) + ")" : " • Awaiting Odds");
+        return "<div class='zsm-cell'><div class='zsm-pill " + tone + "' title='" + tip + "'>" +
+          "<div class='zsm-top'><span class='zsm-num'>" + (h.tab_num || "?") + "</span><span class='zsm-name'>" + rkStar + esc(h.horse) + "</span></div>" +
+          "<div class='zsm-sub'><span>" + barTxt + " &middot; Rk#" + h.zw_rank + "</span><strong>" + px + "</strong></div>" +
+        "</div></div>";
+      }).join("") + "</div>";
+  }
+
+  const dirLabel = (cw ? "&larr; Clockwise" : "Anti-Clockwise &rarr;") + (stCode ? " (" + esc(stCode) + ")" : "");
+  const railDir = cw ? "LEAD &larr; &mdash; &rarr; BACK" : "BACK &larr; &mdash; &rarr; LEAD";
+
+  return "<div class='zsm-shell'>" +
+    "<div class='zsm-top-bar'>" +
+      "<div class='zsm-top-left'>" +
+        "<span class='zsm-kicker'>V5.3 Speed &amp; Barrier Map</span>" +
+        "<button type='button' class='zsm-dir-btn' onclick=\"toggleVenueDir('" + esc(venueKey).replace(/'/g, "\'") + "','" + esc(stCode) + "')\" title='Click to flip running direction'>" + dirLabel + "</button>" +
+        "<span class='zsm-legend'>Green = &gt;=1.20x Overlay &bull; Gold = Model Rk#1</span>" +
+      "</div>" +
       "<div style='display:flex;gap:6px;flex-wrap:wrap;'>" +
         "<span class='tag " + paceCls + "'>" + paceTxt + "</span>" +
         (loneLdr ? "<span class='tag t-mild'>LONE LEADER: #" + loneLdr.tab_num + " " + esc(loneLdr.horse) + "</span>" : "") +
       "</div>" +
     "</div>" +
-    "<div class='smap-track-wrap'><div class='smap-pitch'>" +
-      "<div class='smap-rail-lbl'><span>◀ Rear of Field</span><span>Running Direction ────────▶</span><span>Lead / Finish Post 🏁</span></div>" +
-      "<div class='smap-lanes'>" + lanesHtml + "</div>" +
-    "</div></div>" +
+    "<div class='zsm-wrap'>" +
+      "<div class='zsm-rail-line'><span>INSIDE RUNNING RAIL (1W)</span><span>" + railDir + "</span></div>" +
+      "<div class='zsm-scroll' data-cw='" + (cw ? "1" : "0") + "'>" + rows + "</div>" +
+    "</div>" +
   "</div>";
 }
 
@@ -666,10 +733,13 @@ function renderRated() {
     );
   });
   document.getElementById("ratedMeta").textContent =
-    "Showing " + shownRaces + " races • " + shownRunners + " runners (sorted by V5.3-ZW v4 Rank #1 → last; Emerald rows/chips = >=1.20x Live Overlay; Amber chip = Model Rank #1)";
-  document.getElementById("ratedCards").innerHTML = htmlCards.length
+    "Showing " + shownRaces + " races • " + shownRunners + " runners (sorted by V5.3 Rank #1 → last; Emerald rows/cards = >=1.20x Live Overlay; Gold card = Model Rank #1)";
+  const cardsEl = document.getElementById("ratedCards");
+  cardsEl.innerHTML = htmlCards.length
     ? htmlCards.join("")
     : "<div class='note-box'>No races match the current filter.</div>";
+  // Auto-scroll Anti-Clockwise maps to the right on narrow viewports so Lead/On-Pace are visible immediately
+  cardsEl.querySelectorAll(".zsm-scroll[data-cw='0']").forEach(sc => { sc.scrollLeft = sc.scrollWidth; });
 }
 
 buildDateButtons();
