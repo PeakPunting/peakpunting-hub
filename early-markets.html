@@ -509,12 +509,12 @@ function fmtDayLabel(dStr) {
 }
 
 function buildDateButtons() {
-  const allBtn = "<button class='ctrl-btn active' data-rdate='ALL'>All Days (" + racesList.length + "R)</button>";
+  const allBtn = "<button class='ctrl-btn " + (ratedDate === "ALL" ? "active" : "") + "' data-rdate='ALL'>All Days (" + racesList.length + "R)</button>";
   const btns = uniqueDates.map(d => {
     const cnt = racesList.filter(r => r.meeting_date === d).length;
     const aw = racesList.filter(r => r.meeting_date === d && r.n_priced === 0).length;
     const note = aw === cnt ? " • Awaiting Odds" : (aw > 0 ? " • " + aw + " Awaiting" : "");
-    return "<button class='ctrl-btn' data-rdate='" + esc(d) + "'>" + esc(fmtDayLabel(d)) + " (" + cnt + "R" + note + ")</button>";
+    return "<button class='ctrl-btn " + (ratedDate === d ? "active" : "") + "' data-rdate='" + esc(d) + "'>" + esc(fmtDayLabel(d)) + " (" + cnt + "R" + note + ")</button>";
   }).join("");
   dateBtnsEl.innerHTML = allBtn + btns;
   dateBtnsEl.querySelectorAll("[data-rdate]").forEach(b => {
@@ -925,6 +925,7 @@ const DEFAULT_ODDS_PROXY = "https://peak-odds.billiamopunt.workers.dev";
 function getOddsProxy() {
   let v = "";
   try { v = String(window.localStorage.getItem("peak_odds_proxy_url") || "").trim(); } catch (_e) {}
+  if (v && !/^https?:\/\//i.test(v)) v = "";
   return (v || DEFAULT_ODDS_PROXY).replace(/\/+$/, "");
 }
 function configOddsProxy() {
@@ -943,7 +944,7 @@ function setSyncMsg(txt, isErr) {
   });
 }
 function normVenJS(s) {
-  return String(s || "").toUpperCase().replace(/\(SPORTSBET|LADBROKES|SOUTHSIDE|PICKLEBET|THOMAS FARMS|RACECOURSE|PARKS?|TURF CLUB)\/g, " ").replace(/[^A-Z0-9]+/g, " ").trim();
+  return String(s || "").toUpperCase().replace(/\b(SPORTSBET|LADBROKES|SOUTHSIDE|PICKLEBET|THOMAS FARMS|RACECOURSE|PARKS?|TURF CLUB)\b/g, " ").replace(/[^A-Z0-9]+/g, " ").trim();
 }
 function normHorseJS(s) {
   return String(s || "").toUpperCase().replace(/\s*\([^)]*\)\s*/g, "").replace(/[^A-Z0-9]/g, "");
@@ -962,33 +963,30 @@ updateRk1BtnCount();
 async function refreshSectorOdds(sector) {
   const proxy = getOddsProxy();
   const btns = Array.from(document.querySelectorAll(".odds-ref-btn"));
-  btns.forEach(b => { b.disabled = true; b.style.opacity = "0.6"; });
-  setSyncMsg("Refreshing " + sector + " live odds...", false);
+  const origLabels = btns.map(b => b.textContent);
+  btns.forEach(b => { b.disabled = true; b.style.opacity = "0.65"; b.textContent = "↻ Syncing..."; });
+  setSyncMsg("Connecting to live odds feed (" + sector + ")...", false);
   try {
     if (sector === "futures") {
       const rc = DATA.futures[Number(futSel.value) || 0];
       if (!rc) throw new Error("No futures race selected.");
-      const mr = await fetch(proxy + "/meetings?date_from=" + encodeURIComponent(rc.race_date) + "&date_to=" + encodeURIComponent(rc.race_date) + "&category=T", { cache: "no-store" });
-      if (!mr.ok) throw new Error("Proxy HTTP " + mr.status);
-      const mj = await mr.json();
-      const ms = (mj && mj.data && mj.data.meetings) || [];
-      let evId = null;
-      const wantName = rc.race_name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-      ms.forEach(m => (m.races || []).forEach(r => {
-        const rn = String(r.name || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-        if (rn && (rn === wantName || rn.includes(wantName.slice(0, 14)) || wantName.includes(rn.slice(0, 14)))) evId = r.id;
-      }));
-      if (!evId) throw new Error("Futures event not found on proxy.");
+      const evId = rc.event_id;
+      if (!evId) throw new Error("Missing futures event_id.");
+      setSyncMsg("Fetching live All-In odds for " + rc.race_name + "...", false);
       const er = await fetch(proxy + "/events/" + encodeURIComponent(evId), { cache: "no-store" });
-      if (!er.ok) throw new Error("Event HTTP " + er.status);
+      if (!er.ok) throw new Error("Futures proxy HTTP " + er.status);
       const ej = await er.json();
+      const rawRunners = (ej && ej.data && Array.isArray(ej.data.runners) && ej.data.runners.length)
+        ? ej.data.runners
+        : ((ej && ej.data && Array.isArray(ej.data.derivatives)) ? ej.data.derivatives : []);
       const byH = {};
-      ((ej && ej.data && ej.data.runners) || []).forEach(rn => {
+      rawRunners.forEach(rn => {
+        if (rn.is_scratched) return;
         const fw = Number((rn.odds || {}).fixed_win || 0);
         if (fw > 1.0) byH[normHorseJS(rn.name)] = Math.round(fw * 100) / 100;
       });
       let upd = 0;
-      rc.runners.forEach(rr => {
+      (rc.runners || []).forEach(rr => {
         const fw = byH[normHorseJS(rr.horse)];
         if (fw && fw > 1.0) {
           rr.market_odds = fw;
@@ -999,7 +997,7 @@ async function refreshSectorOdds(sector) {
       });
       renderFutures();
       const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      setSyncMsg("✓ Futures updated " + upd + " runners (" + tStr + ")", false);
+      setSyncMsg("✓ Futures updated " + upd + "/" + (rc.runners || []).length + " runners (" + tStr + ")", false);
       return;
     }
 
@@ -1014,21 +1012,24 @@ async function refreshSectorOdds(sector) {
         (rVal === "ALL" || String(rc.race_num) === rVal)
       );
     } else if (sector === "firmers") {
-      const keys = new Set(DATA.firmers.map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
+      const keys = new Set((DATA.firmers || []).map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
       targetRaces = racesList.filter(rc => keys.has(rc.meeting_date + "|" + rc.venue + "|" + rc.race_num));
     } else if (sector === "young") {
-      const keys = new Set(DATA.young.map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
+      const keys = new Set((DATA.young || []).map(r => r.meeting_date + "|" + r.venue + "|" + r.race_num));
       targetRaces = racesList.filter(rc => keys.has(rc.meeting_date + "|" + rc.venue + "|" + rc.race_num));
     }
     if (!targetRaces.length) throw new Error("No races match current filter.");
 
     const uniqDates = Array.from(new Set(targetRaces.map(rc => rc.meeting_date)));
+    setSyncMsg("Loading meetings for " + uniqDates.length + " day(s)...", false);
     const mtgByDate = {};
     await Promise.all(uniqDates.map(async d => {
-      const mr = await fetch(proxy + "/meetings?date_from=" + encodeURIComponent(d) + "&date_to=" + encodeURIComponent(d) + "&category=T", { cache: "no-store" });
-      if (!mr.ok) return;
-      const mj = await mr.json();
-      mtgByDate[d] = ((mj && mj.data && mj.data.meetings) || []).filter(x => ["AUS","AU"].includes(String(x.country || "").toUpperCase()));
+      try {
+        const mr = await fetch(proxy + "/meetings?date_from=" + encodeURIComponent(d) + "&date_to=" + encodeURIComponent(d) + "&category=T", { cache: "no-store" });
+        if (!mr.ok) return;
+        const mj = await mr.json();
+        mtgByDate[d] = ((mj && mj.data && mj.data.meetings) || []).filter(x => ["AUS","AU"].includes(String(x.country || "").toUpperCase()));
+      } catch (_e) {}
     }));
 
     const jobs = [];
@@ -1040,38 +1041,44 @@ async function refreshSectorOdds(sector) {
       const lbRc = mtg.races.find(x => Number(x.race_number) === Number(rc.race_num));
       if (lbRc && lbRc.id) jobs.push({ rc, evId: lbRc.id });
     });
-    if (!jobs.length) throw new Error("No open live markets matched.");
+    if (!jobs.length) throw new Error("No open live markets matched on proxy.");
 
     let updCount = 0;
+    let doneCount = 0;
     const priceLookup = {};
-    for (let i = 0; i < jobs.length; i += 6) {
-      const chunk = jobs.slice(i, i + 6);
+    for (let i = 0; i < jobs.length; i += 8) {
+      const chunk = jobs.slice(i, i + 8);
+      setSyncMsg("Syncing live odds... " + doneCount + "/" + jobs.length + "R (" + updCount + " priced)", false);
       await Promise.all(chunk.map(async ({ rc, evId }) => {
-        const er = await fetch(proxy + "/events/" + encodeURIComponent(evId), { cache: "no-store" });
-        if (!er.ok) return;
-        const ej = await er.json();
-        const byTab = {}, byName = {};
-        ((ej && ej.data && ej.data.runners) || []).forEach(rn => {
-          if (rn.is_scratched) return;
-          const fw = Number((rn.odds || {}).fixed_win || 0);
-          if (fw > 1.0) {
-            const v = Math.round(fw * 100) / 100;
-            byTab[Number(rn.runner_number)] = v;
-            byName[normHorseJS(rn.name)] = v;
-          }
-        });
-        let priced = 0;
-        (rc.runners || []).forEach(r => {
-          const fw = byTab[Number(r.tab_num)] || byName[normHorseJS(r.horse)];
-          if (fw && fw > 1.0) {
-            r.market_odds = fw;
-            r.overlay_ratio = Math.round((fw / Math.max(r.zw_fair_odds, 1.01)) * 1000) / 1000;
-            priceLookup[rc.meeting_date + "|" + rc.venue + "|" + rc.race_num + "|" + normHorseJS(r.horse)] = { fw, ov: r.overlay_ratio };
-            updCount++;
-          }
-          if (r.market_odds !== null && r.market_odds > 1.0) priced++;
-        });
-        rc.n_priced = priced;
+        try {
+          const er = await fetch(proxy + "/events/" + encodeURIComponent(evId), { cache: "no-store" });
+          if (!er.ok) return;
+          const ej = await er.json();
+          const byTab = {}, byName = {};
+          ((ej && ej.data && ej.data.runners) || []).forEach(rn => {
+            if (rn.is_scratched) return;
+            const fw = Number((rn.odds || {}).fixed_win || 0);
+            if (fw > 1.0) {
+              const v = Math.round(fw * 100) / 100;
+              byTab[Number(rn.runner_number)] = v;
+              byName[normHorseJS(rn.name)] = v;
+            }
+          });
+          let priced = 0;
+          (rc.runners || []).forEach(r => {
+            const fw = byTab[Number(r.tab_num)] || byName[normHorseJS(r.horse)];
+            if (fw && fw > 1.0) {
+              r.market_odds = fw;
+              r.overlay_ratio = Math.round((fw / Math.max(r.zw_fair_odds, 1.01)) * 1000) / 1000;
+              priceLookup[rc.meeting_date + "|" + rc.venue + "|" + rc.race_num + "|" + normHorseJS(r.horse)] = { fw, ov: r.overlay_ratio };
+              updCount++;
+            }
+            if (r.market_odds !== null && r.market_odds > 1.0) priced++;
+          });
+          rc.n_priced = priced;
+        } catch (_e) {} finally {
+          doneCount++;
+        }
       }));
     }
     // Sync updated odds into Firmers & Young Improvers tables too
@@ -1085,11 +1092,11 @@ async function refreshSectorOdds(sector) {
     renderFirmers();
     renderYoung();
     const tStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    setSyncMsg("✓ Updated " + updCount + " odds across " + jobs.length + "R (" + tStr + ")", false);
+    setSyncMsg("✓ Updated " + updCount + " live odds across " + jobs.length + "R (" + tStr + ")", false);
   } catch (err) {
     setSyncMsg("⚠ " + (err && err.message ? err.message : String(err)), true);
   } finally {
-    btns.forEach(b => { b.disabled = false; b.style.opacity = "1"; });
+    btns.forEach((b, idx) => { b.disabled = false; b.style.opacity = "1"; b.textContent = origLabels[idx] || "↻ Refresh Live Odds"; });
   }
 }
 </script>
