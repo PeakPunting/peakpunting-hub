@@ -905,17 +905,24 @@ const proofOrder = [
 document.getElementById("proofBody").innerHTML = proofOrder.map(([k, lbl]) => {
   const m = bm[k];
   if (!m) return "";
+  const sr = Number(m.sr_pct ?? m.sr ?? 0);
+  const fsp = Number(m.firm_gt_sp_pct ?? m.firm_sp ?? 0);
+  const bf = Number(m.big_firm_125_pct ?? m.big_firm ?? 0);
+  const mm = Number(m.med_move ?? m.med_sp ?? 0);
+  const bb = Number(m.beat_bsp_pct ?? m.beat_bsp ?? 0);
+  const po = Number(m.offded_pot_pct ?? m.pot_open ?? 0);
+  const pb = Number(m.bsp_pot_pct ?? m.pot_bsp ?? 0);
   return `
     <tr>
       <td><strong>${esc(lbl)}</strong></td>
-      <td class="num">${m.n}</td>
-      <td class="num">${m.sr_pct.toFixed(1)}%</td>
-      <td class="num ${m.firm_gt_sp_pct >= 65 ? 'pos' : ''}">${m.firm_gt_sp_pct.toFixed(1)}%</td>
-      <td class="num ${m.big_firm_125_pct >= 40 ? 'pos' : ''}">${m.big_firm_125_pct.toFixed(1)}%</td>
-      <td class="num">${m.med_move.toFixed(2)}x</td>
-      <td class="num ${m.beat_bsp_pct >= 45 ? 'pos' : ''}">${m.beat_bsp_pct.toFixed(1)}%</td>
-      <td class="num ${m.offded_pot_pct >= 0 ? 'pos' : 'neg'}">${m.offded_pot_pct >= 0 ? '+' : ''}${m.offded_pot_pct.toFixed(1)}%</td>
-      <td class="num ${m.bsp_pot_pct >= 0 ? 'pos' : 'neg'}">${m.bsp_pot_pct >= 0 ? '+' : ''}${m.bsp_pot_pct.toFixed(1)}%</td>
+      <td class="num">${m.n ?? 0}</td>
+      <td class="num">${sr.toFixed(1)}%</td>
+      <td class="num ${fsp >= 65 ? 'pos' : ''}">${fsp.toFixed(1)}%</td>
+      <td class="num ${bf >= 40 ? 'pos' : ''}">${bf.toFixed(1)}%</td>
+      <td class="num">${mm.toFixed(2)}x</td>
+      <td class="num ${bb >= 45 ? 'pos' : ''}">${bb.toFixed(1)}%</td>
+      <td class="num ${po >= 0 ? 'pos' : 'neg'}">${po >= 0 ? '+' : ''}${po.toFixed(1)}%</td>
+      <td class="num ${pb >= 0 ? 'pos' : 'neg'}">${pb >= 0 ? '+' : ''}${pb.toFixed(1)}%</td>
     </tr>
   `;
 }).join("");
