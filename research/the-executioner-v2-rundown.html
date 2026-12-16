@@ -78,8 +78,8 @@
 
   <div class="kpis">
     <div class="kpi"><div class="lbl">Default Execution</div><div class="val" style="color:var(--cyan);">Betfair SP</div><div class="sub">Zero bookie limits &bull; 60% beat rate vs tight opens</div></div>
-    <div class="kpi"><div class="lbl">T-2m Drift Abort</div><div class="val" style="color:var(--amber);">&le; 1.60x Open</div><div class="sub">Or &le; 1.75x Fair &bull; kills 1-for-59 (-72.8%) drifters</div></div>
-    <div class="kpi"><div class="lbl">Hard Risk Caps</div><div class="val" style="color:var(--green);">1.5u / 2.5u / 30u</div><div class="sub">Max per Bet / Race / Day (100u bankroll)</div></div>
+    <div class="kpi"><div class="lbl">T-2m Drift Abort</div><div class="val" style="color:var(--amber);">&le; 1.60x Open</div><div class="sub">Kills 1-for-59 (-72.8%) late blowout drifters</div></div>
+    <div class="kpi"><div class="lbl">Flat Staking</div><div class="val" style="color:var(--green);">1 unit</div><div class="sub">Strict 1 unit flat per bet &bull; Live Odds only &bull; Max 30u/day</div></div>
     <div class="kpi"><div class="lbl">10-Day V2 Smoke Test</div><div class="val" style="color:var(--text);">34.0% SR</div><div class="sub">47 bets &bull; -6.68u Max DD &bull; 13 drifters aborted</div></div>
   </div>
 
@@ -88,19 +88,19 @@
       <h2><span class="badge b-green">ACTIVE</span> 4 Hardened V2 Sleeves</h2>
       <div class="sleeve">
         <div class="sleeve-top"><span class="sleeve-name">1. WIN &mdash; Proven Multi-Year Core</span><span class="badge b-cyan">Betfair SP Default</span></div>
-        <p>Strict V6-Poison &amp; Don-Scott vetoed <code>A4_PLAT</code>, <code>A4_CORE</code>, <code>NZ Plat/Pro</code>, <code>KZ-A</code>, <code>UPGRADE_STRONG</code>. Defaults to <b>Betfair SP + T-2m Drift Abort</b>. Extreme Tier-1 overlays (&ge;1.35x) print a Min Takeable Fixed Price (<code>Fair &times; 1.15</code>) + automatic BSP fallback.</p>
+        <p>Strict V6-Poison &amp; Don-Scott vetoed <code>A4_PLAT</code>, <code>A4_CORE</code>, <code>NZ Plat/Pro</code>, <code>KZ-A</code>, <code>UPGRADE_STRONG</code>. Strictly <b>1 unit</b> flat stakes at <b>Live Odds</b>. Defaults to <b>Betfair SP + T-2m Drift Abort</b>. Extreme Tier-1 overlays print a Min Takeable Fixed Price + automatic BSP fallback.</p>
       </div>
       <div class="sleeve">
-        <div class="sleeve-top"><span class="sleeve-name">2. PLACE_LOC &mdash; Betfair Place SP Limit-on-Close</span><span class="badge b-cyan">&ge; 1.05x Fair Place</span></div>
+        <div class="sleeve-top"><span class="sleeve-name">2. PLACE_LOC &mdash; Betfair Place SP Limit-on-Close</span><span class="badge b-cyan">1 unit flat</span></div>
         <p>Clean <code>Rk 1</code>, <code>Field &ge; 8</code>, <code>p_plc &ge; 62%</code> anchors routed strictly to native Betfair Place SP Limit-on-Close. Never accepts corporate Fixed Place (-13% to -19% bleed). Positive across all 5 years (+0.76% Net BSP) and +10.88% in 2026.</p>
       </div>
       <div class="sleeve">
         <div class="sleeve-top"><span class="sleeve-name">3. EXOTICS &mdash; Henery 1c Standout Exacta</span><span class="badge b-green">Top1 &rarr; Top2</span></div>
-        <p>Strictly <code>p1 &ge; 35%</code>, <code>Alpha &ge; 3%</code>, <code>Field &ge; 6</code>, non-2YO, non-V6-poison. Single-combo asymmetric strike (<code>0.50u&ndash;0.75u</code>). Verified +11.1% (2025&ndash;26) / +38.2% (2026) Ex-Top1 positive.</p>
+        <p>Strictly <code>p1 &ge; 35%</code>, <code>Alpha &ge; 3%</code>, <code>Field &ge; 6</code>, non-2YO, non-V6-poison. Single-combo asymmetric strike (<b>1 unit</b> flat). Verified +11.1% (2025&ndash;26) / +38.2% (2026) Ex-Top1 positive.</p>
       </div>
       <div class="sleeve">
-        <div class="sleeve-top"><span class="sleeve-name">4. PARLAYS &mdash; 2-Leg Core Anchor All-Ups</span><span class="badge b-green">0.50u Win + 0.50u Plc</span></div>
-        <p>Pairs top 2 uncorrelated Core Anchors (<code>p_win &ge; 28%</code>, <code>Fair &le; .50</code>) on Betfair SP / BOB roll. 3-Leg Treble drag (-11.3% ROI) permanently removed.</p>
+        <div class="sleeve-top"><span class="sleeve-name">4. PARLAYS &mdash; 2-Leg Core Anchor All-Ups</span><span class="badge b-green">1 unit Win + 1 unit Plc</span></div>
+        <p>Pairs top 2 uncorrelated Core Anchors (<b>1 unit</b> each) on Betfair SP / BOB roll at Live Odds. 3-Leg Treble drag (-11.3% ROI) permanently removed.</p>
       </div>
     </div>
 
@@ -111,8 +111,8 @@
         <p>Red-Team 12-month audit exposed EW as a 1-horse fluke (+21.3% headline collapsed to <b>-19.31% Ex-Top1</b> and <b>-39.19% Ex-Top3</b>).</p>
       </div>
       <div class="sleeve off">
-        <div class="sleeve-top"><span class="sleeve-name">TAB RUNNING DOUBLES (Unfiltered)</span><span class="badge b-amber">WATCH-ONLY &ge; K</span></div>
-        <p>Unfiltered Running Doubles bled <b>-15.78% (-36.6u, 0/4 Qtrs)</b> in thin pools. Net BSP 2L Parlays beat TAB Running Doubles by +50% ROI on identical pairs. Only play manually if live TAB pool clears &ge;,000 at Jump -15m.</p>
+        <div class="sleeve-top"><span class="sleeve-name">TAB RUNNING DOUBLES (Unfiltered)</span><span class="badge b-amber">WATCH-ONLY &ge; $5K</span></div>
+        <p>Unfiltered Running Doubles bled <b>-15.78% (-36.6u, 0/4 Qtrs)</b> in thin pools. Net BSP 2L Parlays beat TAB Running Doubles by +50% ROI on identical pairs. Only play manually if live TAB pool clears &ge; $5,000 at Jump -15m.</p>
       </div>
       <div class="sleeve off">
         <div class="sleeve-top"><span class="sleeve-name">MAIN &amp; EARLY QUADDIES</span><span class="badge b-red">DISABLED</span></div>
@@ -120,7 +120,7 @@
       </div>
       <div class="sleeve" style="border-left-color:var(--cyan);margin-top:14px;">
         <div class="sleeve-top"><span class="sleeve-name">Standing War Room Authority</span><span class="badge b-cyan">Multi-Agent Desk</span></div>
-        <p>Authorized to convene <b>The Professor</b> (calibration &amp; significance), <b>Red-Team Auditor</b> (zero-leakage &amp; tail stress-tests), <b>Exotics Mastermind</b> (pool liquidity), <b>Don Scott</b> (class/pace), and <b>Vince Accardi</b> (NZ sectionals). Auto-halves stakes if cumulative drawdown breaches <b>-20u</b>.</p>
+        <p>Authorized to convene <b>The Professor</b> (calibration &amp; significance), <b>Red-Team Auditor</b> (zero-leakage &amp; tail stress-tests), <b>Exotics Mastermind</b> (pool liquidity), <b>Don Scott</b> (class/pace), and <b>Vince Accardi</b> (NZ sectionals). Strictly enforces <b>1 unit</b> flat stakes and <b>Live Odds</b> only on every output.</p>
       </div>
     </div>
   </div>
@@ -129,14 +129,13 @@
     <h2>Daily Raceday Playbook &mdash; 5 Minutes a Day (&ldquo;Zero Flying Blind&rdquo;)</h2>
     <div class="roadmap">
       <div class="step"><div class="t">08:30 AM AEDT</div><div class="h">Freeze 9AM Ratings</div><p>Generate V5.2 + V5.3-ZW cards and save an immutable 9:00 AM snapshot before first jump.</p></div>
-      <div class="step"><div class="t">09:00 AM AEDT</div><div class="h">Run Executioner V2</div><p>Generate the 4-sleeve Morning Execution Sheet with exact shrunk stakes, LOC floors &amp; T-2m abort ceilings.</p></div>
+      <div class="step"><div class="t">09:00 AM AEDT</div><div class="h">Run Executioner V2</div><p>Generate the 4-sleeve Morning Execution Sheet with Live Odds, 1 unit flat stakes, LOC floors &amp; T-2m abort ceilings.</p></div>
       <div class="step"><div class="t">09:05 AM AEDT</div><div class="h">Queue Betfair SP &amp; LOC</div><p>Load Betfair SP orders for Core WIN locks + Place LOC floors (&ge;1.05x). Only take Morning Fixed if &ge; Min Fixed price.</p></div>
-      <div class="step"><div class="t">Jump -2 min</div><div class="h">Blowout-Drifter Check</div><p>Cancel any <code>WATCH_BSP</code> order trading above its printed <code>T-2m Abort</code> ceiling (&gt;1.60x Open or &gt;1.75x Fair).</p></div>
+      <div class="step"><div class="t">Jump -2 min</div><div class="h">Blowout-Drifter Check</div><p>Cancel any <code>WATCH_BSP</code> order trading above its printed <code>T-2m Abort</code> ceiling.</p></div>
       <div class="step"><div class="t">Post-Race</div><div class="h">Lock Up &amp; Audit</div><p>Run <code>lock up</code> to sync results, exact AU/NZ net BSP, TAB Exacta dividends, and track rolling 200-bet O/E &amp; CLV.</p></div>
     </div>
     <div class="cmd">python3 /home/antigravity/horse_racing_model/executioner_engine.py --date YYYY-MM-DD</div>
   </div>
 </div>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b51ac2c1212445f3b3f209a8c5287ca2"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
