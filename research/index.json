@@ -1,13 +1,29 @@
 {
-  "generated_at": "2026-12-15T08:47:59Z",
-  "count": 3,
-  "latest": "research/karamazoo_topfluc_bob_2026_chart.html",
+  "generated_at": "2026-12-16T00:26:53Z",
+  "count": 5,
+  "latest": "research/the-executioner-v2-rundown.html",
   "articles": [
+    {
+      "slug": "the-executioner-v2-rundown",
+      "title": "The Executioner V2 \u2014 Profile, Locked Rules & Daily Operational Rundown",
+      "date": "2026-12-16",
+      "display_date": "16 Dec 2026",
+      "year": 2026,
+      "category": "Performance & Audit",
+      "author": "PeakPunting (@peakpunting)",
+      "summary": "The Executioner V2 \u2014 Profile, Locked Rules & Daily Operational Rundown",
+      "tags": [
+        "Interactive Chart"
+      ],
+      "featured": false,
+      "read_minutes": 3,
+      "path": "research/the-executioner-v2-rundown.html"
+    },
     {
       "slug": "karamazoo_topfluc_bob_2026_chart",
       "title": "Karamazoo 2026 \u2014 Top Fluc & Best of the Best (BOB) Performance",
-      "date": "2026-12-15",
-      "display_date": "15 Dec 2026",
+      "date": "2026-12-16",
+      "display_date": "16 Dec 2026",
       "year": 2026,
       "category": "Performance & Audit",
       "author": "PeakPunting (@peakpunting)",
@@ -18,6 +34,22 @@
       "featured": false,
       "read_minutes": 3,
       "path": "research/karamazoo_topfluc_bob_2026_chart.html"
+    },
+    {
+      "slug": "executioner-2026-12-16-briefing",
+      "title": "The Executioner V2 \u2014 Post-Scratching Briefing: Wed 16 Dec 2026",
+      "date": "2026-12-16",
+      "display_date": "16 Dec 2026",
+      "year": 2026,
+      "category": "Performance & Audit",
+      "author": "PeakPunting (@peakpunting)",
+      "summary": "The Executioner V2 \u2014 Post-Scratching Briefing: Wed 16 Dec 2026",
+      "tags": [
+        "Interactive Chart"
+      ],
+      "featured": false,
+      "read_minutes": 3,
+      "path": "research/executioner-2026-12-16-briefing.html"
     },
     {
       "slug": "2026-12-08-staking-and-betting-user-guide",
