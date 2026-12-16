@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T22:37:15Z",
+  "generated_at": "2026-12-16T23:29:07Z",
   "count": 19,
   "latest": "archive/2026-12-17.html",
   "latest_date": "2026-12-17",
@@ -13,12 +13,12 @@
       "month": 12,
       "month_name": "December",
       "title": "V6 & V5 Mobile Raceday Hub \u2014 17/12/2026 (6 Meetings)",
-      "headline": "ALL 6 MEETINGS \u2014 17/12/2026 (44 Races)",
+      "headline": "V6 & V5 Mobile Raceday Hub \u2014 17/12/2026 (6 Meetings)",
       "meetings": 6,
-      "races": 44,
-      "tickets": null,
+      "races": null,
+      "tickets": 0,
       "path": "archive/2026-12-17.html",
-      "size_kb": 857.8
+      "size_kb": 915.1
     },
     {
       "date": "2026-12-17",
