@@ -73,6 +73,20 @@ EARLY_MARKETS_BTN_HTML = (
     'title="Open V5.3 Early Markets, Speed Maps, Big Firmers &amp; AU Futures">&#9889; Early Markets</a>'
 )
 
+
+def _executioner_btn_html(is_root: bool = False) -> str:
+    res_dir = Path(__file__).resolve().parent.parent / "research"
+    briefings = sorted(res_dir.glob("executioner-20*-briefing.html"))
+    target = briefings[-1].name if briefings else "the-executioner-v2-rundown.html"
+    prefix = "research/" if is_root else "../research/"
+    return (
+        f'<a id="pp-executioner-link" href="{prefix}{target}" '
+        'class="touch-target px-3 py-1 rounded-full border border-[#ef4444] '
+        'bg-[var(--content)] hover:bg-[var(--accent)] text-[#f87171] '
+        'font-bold cursor-pointer no-underline" '
+        'title="Open The Executioner V2 Daily Briefing (Live Odds · 1 unit Flat)">&#9876;&#65039; Executioner</a>'
+    )
+
 RESEARCH_BTN_HTML = (
     '<a id="pp-research-link" href="../research.html" '
     'class="touch-target px-3 py-1 rounded-full border border-[var(--border)] '
@@ -225,6 +239,16 @@ def patch_card_html(content: str) -> str:
                     content = content.replace(
                         anchor,
                         EARLY_MARKETS_BTN_HTML + "\n        " + anchor,
+                        1,
+                    )
+                    break
+        if 'id="pp-executioner-link"' not in content:
+            exec_btn = _executioner_btn_html(is_root=False)
+            for anchor in ('<a id="pp-early-link"', '<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
+                if anchor in content:
+                    content = content.replace(
+                        anchor,
+                        exec_btn + "\n        " + anchor,
                         1,
                     )
                     break
