@@ -37,6 +37,52 @@
 </script>
 </head>
 <body>
+<!-- PP_ECO_CHROME_START -->
+<style>
+  #pp-eco-bar{position:sticky;top:0;z-index:999;background:rgba(11,15,23,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(148,163,184,.16);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
+  #pp-eco-bar a{color:#cbd5e1;text-decoration:none;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:7px;transition:background .15s,color .15s;white-space:nowrap;}
+  #pp-eco-bar a:hover{background:rgba(148,163,184,.12);color:#f8fafc;}
+  #pp-eco-bar .eco-links{display:flex;align-items:center;gap:4px;overflow-x:auto;}
+  #pp-eco-bar .eco-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  #pp-eco-bar .eco-exec{background:linear-gradient(180deg,#f59e0b,#d97706);color:#0b0f17!important;font-weight:800;padding:6px 12px;border-radius:8px;}
+  #pp-eco-bar #view-toggle-btn{background:rgba(148,163,184,.10);border:1px solid rgba(148,163,184,.22);color:#f8fafc;font-size:12px;font-weight:600;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+  #pp-eco-bar #view-toggle-btn:hover{background:rgba(14,165,233,.18);border-color:rgba(56,189,248,.45);}
+  body[data-view="mobile"]{max-width:440px!important;margin:0 auto!important;padding-left:8px!important;padding-right:8px!important;overflow-x:hidden!important;}
+  body[data-view="mobile"] table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  body[data-view="mobile"] .kpis,body[data-view="mobile"] .grid{grid-template-columns:1fr!important;}
+</style>
+<div id="pp-eco-bar">
+  <div class="eco-links">
+    <a href="index.html">Today&rsquo;s Card</a>
+    <a href="early-markets.html">Early Markets</a>
+    <a href="results.html">Results</a>
+    <a href="research.html">Research</a>
+    <a href="archive.html">Archive</a>
+  </div>
+  <div class="eco-actions">
+    <a id="pp-executioner-link" class="eco-exec" href="research/executioner-2026-12-17-briefing.html">&#9876;&#65039; Executioner</a>
+    <button id="view-toggle-btn" type="button" title="Switch between Mobile and Desktop view">&#128241; Mobile</button>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById("view-toggle-btn");
+  if(!btn)return;
+  function applyMode(m){
+    document.body.setAttribute("data-view",m);
+    btn.innerHTML=(m==="mobile")?"&#128421; Desktop":"&#128241; Mobile";
+    try{localStorage.setItem("pp_view_mode",m);}catch(e){}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem("pp_view_mode");}catch(e){}
+  applyMode(saved||(window.innerWidth<768?"mobile":"desktop"));
+  btn.addEventListener("click",function(){
+    var cur=document.body.getAttribute("data-view")==="mobile"?"mobile":"desktop";
+    applyMode(cur==="mobile"?"desktop":"mobile");
+  });
+})();
+</script>
+<!-- PP_ECO_CHROME_END -->
   <div class="box">
     <img src="icons/icon-192.png" alt="PeakPunting" />
     <h1>Opening Latest Results Report&hellip;</h1>
