@@ -907,7 +907,9 @@ def main() -> int:
     )
 
     cards = [extract_metadata(p) for p in card_files]
-    latest = cards[0] if cards else None
+    today_aedt = dt.datetime.now(dt.timezone(dt.timedelta(hours=11))).strftime("%Y-%m-%d")
+    main_candidates = [c for c in cards if not (c.get("edition") and c.get("date", "") > today_aedt)]
+    latest = main_candidates[0] if main_candidates else (cards[0] if cards else None)
 
     index_payload = {
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
