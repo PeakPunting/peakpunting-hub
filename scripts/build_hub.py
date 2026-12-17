@@ -192,7 +192,33 @@ def patch_card_html(content: str) -> str:
         elif "</head>" in content:
             content = content.replace("</head>", pwa_block + "\n</head>", 1)
 
-    # 3. Inject Early Markets, Results, Research & Archive link buttons if not already present
+    # 3. Inject Early Markets, Results, Research, Archive & Executioner links
+    if '<nav id="pp-site-nav"' in content:
+        if 'id="pp-early-link"' not in content:
+            clean_nav = (
+                '<span class="pp-nav-link pp-nav-active">Today&rsquo;s Card</span>'
+                '<a id="pp-early-link" href="../early-markets.html" class="pp-nav-link">Early Markets</a>'
+                '<a id="pp-results-link" href="../results.html" class="pp-nav-link">Results</a>'
+                '<a id="pp-research-link" href="../research.html" class="pp-nav-link">Research</a>'
+                '<a id="pp-archive-link" href="../archive.html" class="pp-nav-link">Archive</a>'
+            )
+            content = content.replace(
+                '<span class="pp-nav-link pp-nav-active">Today&rsquo;s Card</span>',
+                clean_nav,
+                1,
+            )
+        if '<span id="pp-exec-slot"></span>' in content:
+            res_dir = Path(__file__).resolve().parent.parent / "research"
+            briefings = sorted(res_dir.glob("executioner-20*-briefing.html"))
+            target = briefings[-1].name if briefings else "the-executioner-v2-rundown.html"
+            exec_cta = (
+                f'<a id="pp-executioner-link" href="../research/{target}" '
+                'class="pp-btn-exec" title="Open The Executioner V2 Daily Briefing (Live Odds · 1 unit Flat)">'
+                '&#9876;&#65039; Executioner</a>'
+            )
+            content = content.replace('<span id="pp-exec-slot"></span>', exec_cta, 1)
+        return inject_analytics(content)
+
     has_results = (
         'id="pp-results-link"' in content
         or "1EZ0BL9PVbNjV6ZEnL3XECDi6TUWt9Ow4wzAVyBy4YTw" in content
@@ -233,25 +259,25 @@ def patch_card_html(content: str) -> str:
                 RESULTS_BTN_HTML + "\n        " + anchor,
                 1,
             )
-        if 'id="pp-early-link"' not in content:
-            for anchor in ('<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
-                if anchor in content:
-                    content = content.replace(
-                        anchor,
-                        EARLY_MARKETS_BTN_HTML + "\n        " + anchor,
-                        1,
-                    )
-                    break
-        if 'id="pp-executioner-link"' not in content:
-            exec_btn = _executioner_btn_html(is_root=False)
-            for anchor in ('<a id="pp-early-link"', '<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
-                if anchor in content:
-                    content = content.replace(
-                        anchor,
-                        exec_btn + "\n        " + anchor,
-                        1,
-                    )
-                    break
+    if 'id="pp-early-link"' not in content:
+        for anchor in ('<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
+            if anchor in content:
+                content = content.replace(
+                    anchor,
+                    EARLY_MARKETS_BTN_HTML + "\n        " + anchor,
+                    1,
+                )
+                break
+    if 'id="pp-executioner-link"' not in content:
+        exec_btn = _executioner_btn_html(is_root=False)
+        for anchor in ('<a id="pp-early-link"', '<a id="pp-results-link"', '<a id="pp-research-link"', '<a id="pp-archive-link"'):
+            if anchor in content:
+                content = content.replace(
+                    anchor,
+                    exec_btn + "\n        " + anchor,
+                    1,
+                )
+                break
 
     return inject_analytics(content)
 
