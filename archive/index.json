@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T00:35:58Z",
+  "generated_at": "2026-12-17T00:42:09Z",
   "count": 19,
   "latest": "archive/2026-12-17.html",
   "latest_date": "2026-12-17",
@@ -16,9 +16,9 @@
       "headline": "ALL 6 MEETINGS \u2014 17/12/2026 (44 Races)",
       "meetings": 6,
       "races": 44,
-      "tickets": 20,
+      "tickets": null,
       "path": "archive/2026-12-17.html",
-      "size_kb": 880.6
+      "size_kb": 887.0
     },
     {
       "date": "2026-12-17",
