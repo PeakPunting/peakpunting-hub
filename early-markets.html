@@ -298,30 +298,41 @@
     .zsm-row { grid-template-columns: 52px repeat(4, 134px); }
   }
 </style>
+<style id="pp-dedupe-nav">
+  body > nav:not(#pp-eco-bar), body > .pp-hub-bar, body > .nav-bar, body > div > nav,
+  .hero a[href*="index.html"], .hero a[href*="results.html"], .hero a[href*="research.html"], .hero a[href*="archive.html"],
+  .hdr a[href*="index.html"], .hdr a[href*="results.html"], .hdr a[href*="research.html"], .hdr a[href*="archive.html"],
+  .header a[href*="index.html"], .header a[href*="results.html"], .header a[href*="research.html"], .header a[href*="archive.html"],
+  .top-links, .nav-pills, .hub-nav { display:none!important; }
+  /* Specifically hide bare blue link bar above .wrap if present */
+  body > div:not(#pp-eco-bar):not(.wrap):not(.container) > a[href*="early-markets"] { display:none!important; }
+  a[href="index.html"]:not(#pp-eco-bar a), a[href="results.html"]:not(#pp-eco-bar a),
+  a[href="research.html"]:not(#pp-eco-bar a), a[href="archive.html"]:not(#pp-eco-bar a),
+  a[href="early-markets.html"]:not(#pp-eco-bar a), a[href="./index.html"]:not(#pp-eco-bar a) { display:none!important; }
+</style>
 </head>
 <body>
 <!-- PP_ECO_CHROME_START -->
 <style>
-  #pp-eco-bar{position:sticky;top:0;z-index:999;background:rgba(11,15,23,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(148,163,184,.16);padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
-  #pp-eco-bar a{color:#cbd5e1;text-decoration:none;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:7px;transition:background .15s,color .15s;white-space:nowrap;}
-  #pp-eco-bar a:hover{background:rgba(148,163,184,.12);color:#f8fafc;}
-  #pp-eco-bar .eco-links{display:flex;align-items:center;gap:4px;overflow-x:auto;}
+  #pp-eco-bar{position:sticky;top:0;z-index:999;background:rgba(11,15,23,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,184,.14);padding:10px 20px;margin:0 0 18px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;}
+  #pp-eco-bar .eco-links{display:flex;align-items:center;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  #pp-eco-bar .eco-links a{color:#94a3b8;text-decoration:none;font-size:13px;font-weight:600;padding:6px 11px;border-radius:8px;transition:background .15s,color .15s;white-space:nowrap;}
+  #pp-eco-bar .eco-links a:hover{background:rgba(148,163,184,.10);color:#f8fafc;}
+  #pp-eco-bar .eco-links a.eco-active{background:rgba(14,165,233,.15);color:#38bdf8;}
   #pp-eco-bar .eco-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
-  #pp-eco-bar .eco-exec{background:linear-gradient(180deg,#f59e0b,#d97706);color:#0b0f17!important;font-weight:800;padding:6px 12px;border-radius:8px;}
-  #pp-eco-bar #view-toggle-btn{background:rgba(148,163,184,.10);border:1px solid rgba(148,163,184,.22);color:#f8fafc;font-size:12px;font-weight:600;padding:6px 11px;border-radius:8px;cursor:pointer;white-space:nowrap;}
-  #pp-eco-bar #view-toggle-btn:hover{background:rgba(14,165,233,.18);border-color:rgba(56,189,248,.45);}
-  body[data-view="mobile"]{max-width:440px!important;margin:0 auto!important;padding-left:8px!important;padding-right:8px!important;overflow-x:hidden!important;}
+  #pp-eco-bar .eco-exec{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#f59e0b,#d97706);color:#0b0f17!important;font-size:12.5px;font-weight:800;padding:7px 13px;border-radius:8px;text-decoration:none;white-space:nowrap;transition:filter .15s;}
+  #pp-eco-bar .eco-exec:hover{filter:brightness(1.08);}
+  #pp-eco-bar .eco-exec-active{box-shadow:0 0 0 2px rgba(245,158,11,.45);}
+  #pp-eco-bar #view-toggle-btn{background:rgba(148,163,184,.10);border:1px solid rgba(148,163,184,.20);color:#f8fafc;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s;}
+  #pp-eco-bar #view-toggle-btn:hover{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.42);}
+  body[data-view="mobile"]{max-width:430px!important;margin:0 auto!important;padding-left:10px!important;padding-right:10px!important;overflow-x:hidden!important;}
+  body[data-view="mobile"] #pp-eco-bar{padding:10px 12px;}
+  body[data-view="mobile"] #pp-eco-bar .eco-actions{width:100%;justify-content:space-between;}
+  body[data-view="mobile"] #pp-eco-bar .eco-exec,body[data-view="mobile"] #pp-eco-bar #view-toggle-btn{flex:1;justify-content:center;text-align:center;}
   body[data-view="mobile"] table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-  body[data-view="mobile"] .kpis,body[data-view="mobile"] .grid{grid-template-columns:1fr!important;}
 </style>
 <div id="pp-eco-bar">
-  <div class="eco-links">
-    <a href="index.html">Today&rsquo;s Card</a>
-    <a href="early-markets.html">Early Markets</a>
-    <a href="results.html">Results</a>
-    <a href="research.html">Research</a>
-    <a href="archive.html">Archive</a>
-  </div>
+  <div class="eco-links"><a href="index.html" class="">Today&rsquo;s Card</a><a href="early-markets.html" class="eco-active">Early Markets</a><a href="results.html" class="">Results</a><a href="research.html" class="">Research</a><a href="archive.html" class="">Archive</a></div>
   <div class="eco-actions">
     <a id="pp-executioner-link" class="eco-exec" href="research/executioner-2026-12-17-briefing.html">&#9876;&#65039; Executioner</a>
     <button id="view-toggle-btn" type="button" title="Switch between Mobile and Desktop view">&#128241; Mobile</button>
@@ -346,6 +357,7 @@
 })();
 </script>
 <!-- PP_ECO_CHROME_END -->
+
 <div class="wrap">
   <nav class="hub-nav" aria-label="PeakPunting Hub Navigation">
     <a href="index.html">Today's Card</a>
