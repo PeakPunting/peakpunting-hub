@@ -1,9 +1,25 @@
 {
-  "generated_at": "2026-12-17T08:22:16Z",
-  "count": 19,
-  "latest": "archive/2026-12-17.html",
-  "latest_date": "2026-12-17",
+  "generated_at": "2026-12-17T09:24:13Z",
+  "count": 20,
+  "latest": "archive/2026-12-19-early.html",
+  "latest_date": "2026-12-19",
   "cards": [
+    {
+      "date": "2026-12-19",
+      "edition": "early",
+      "display_date": "19 Dec 2026",
+      "weekday": "Sat",
+      "year": 2026,
+      "month": 12,
+      "month_name": "December",
+      "title": "Peak Punting \u2014 Sat 19 Dec 2026 (Early Edition)",
+      "headline": "Peak Punting",
+      "meetings": null,
+      "races": null,
+      "tickets": null,
+      "path": "archive/2026-12-19-early.html",
+      "size_kb": 1286.5
+    },
     {
       "date": "2026-12-17",
       "edition": null,
