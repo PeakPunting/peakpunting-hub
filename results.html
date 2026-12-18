@@ -24,7 +24,7 @@
 </style>
 <script>
   (function () {
-    var FALLBACK = "results/2026-12-17.html";
+    var FALLBACK = "results/2026-12-18.html";
     fetch("results/index.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (data) {
@@ -40,9 +40,9 @@
   <div class="box">
     <img src="icons/icon-192.png" alt="PeakPunting" />
     <h1>Opening Latest Results Report&hellip;</h1>
-    <p>Thu 17 Dec 2026 — PeakPunting Hub — Comprehensive Results &amp; Cumulative Ledger (Dec 8+)</p>
+    <p>Fri 18 Dec 2026 — PeakPunting Hub — Comprehensive Results &amp; Cumulative Ledger (Dec 8+)</p>
     <div class="actions">
-      <a class="primary" href="results/2026-12-17.html">Open Latest Results</a>
+      <a class="primary" href="results/2026-12-18.html">Open Latest Results</a>
       <a class="secondary" href="results-archive.html">&#128202; Results Archive</a>
       <a class="secondary" href="index.html">Latest Raceday</a>
     </div>
