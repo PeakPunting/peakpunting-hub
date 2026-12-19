@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peak Punting — Early Markets Betfair BSP &amp; Closing SP Playbook</title>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --card: #11161f;
+      --content: #0c1018;
+      --border: rgba(148, 163, 184, 0.16);
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Peak Punting Eco Bar */
+    #pp-eco-bar {
+      position: sticky; top: 0; z-index: 9999;
+      background: rgba(10, 13, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    #pp-eco-bar .eco-links { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; }
+    #pp-eco-bar .eco-links a {
+      color: #94a3b8; text-decoration: none; font-size: 12.5px; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; transition: background .15s, color .15s;
+    }
+    #pp-eco-bar .eco-links a:hover { background: rgba(148,163,184,.12); color: #f8fafc; }
+    #pp-eco-bar .eco-links a.eco-active { background: rgba(56,189,248,.16); color: #38bdf8; }
+    #pp-eco-bar .eco-actions { display: flex; align-items: center; gap: 8px; }
+    #pp-eco-bar .eco-exec {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(180deg, #f59e0b, #d97706); color: #0b0f17;
+      font-size: 12px; font-weight: 800; padding: 7px 12px; border-radius: 8px;
+      text-decoration: none; white-space: nowrap;
+    }
+    #pp-eco-bar .eco-back {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px;
+      text-decoration: none; white-space: nowrap;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 18px 14px 48px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .card-green { border-color: rgba(16, 185, 129, 0.55); }
+    .card-amber { border-color: rgba(245, 158, 11, 0.55); }
+    .card-red { border-color: rgba(239, 68, 68, 0.55); }
+    .subcard { background: var(--content); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .hdr-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; letter-spacing: 0.02em; }
+    .badge-pri { background: var(--primary); color: var(--primary-fg); }
+    .badge-mut { border: 1px solid var(--border); color: var(--muted); font-weight: 600; }
+    .badge-grn { background: var(--success); color: #052e16; }
+    h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .kpi-pair { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; text-align: center; }
+    .kpi-val { font-size: 19px; font-weight: 800; }
+    .txt-green { color: var(--success); }
+    .txt-amber { color: var(--warning); }
+    .txt-red { color: var(--error); }
+    .txt-pri { color: var(--primary); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border); }
+    .tab-btn {
+      padding: 8px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--content); color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 9px;
+      background: var(--content); border: 1px solid var(--border);
+      color: var(--fg); font-size: 14px;
+    }
+    .verdict-box { border-radius: 12px; padding: 15px; border: 2px solid var(--border); background: var(--content); margin-bottom: 14px; }
+    .bar-track { width: 100%; height: 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .tbl-wrap { overflow-x: auto; }
+    .num { text-align: right; white-space: nowrap; }
+    @media (max-width: 600px) {
+      h1 { font-size: 19px; }
+      .kpi-pair { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="pp-eco-bar">
+    <div class="eco-links">
+      <a href="../index.html">Today&rsquo;s Card</a>
+      <a href="../early-markets.html" class="eco-active">Early Markets</a>
+      <a href="../results.html">Results</a>
+      <a href="../research.html">Research</a>
+      <a href="../archive.html">Archive</a>
+    </div>
+    <div class="eco-actions">
+      <a class="eco-back" href="../early-markets.html">&larr; Back to Early Markets</a>
+      <a id="pp-executioner-link" class="eco-exec" href="executioner-2026-12-19-briefing.html">&#9876;&#65039; Executioner</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Header -->
+    <header class="card">
+      <div class="hdr-top">
+        <div style="flex:1;min-width:240px;">
+          <div class="badges">
+            <span class="badge badge-pri">EARLY MARKETS ONLY</span>
+            <span class="badge badge-mut">Zero Open-Fixed Required</span>
+          </div>
+          <h1>Early Markets &mdash; Betfair BSP &amp; Closing SP Playbook</h1>
+          <p class="muted" style="margin:0;font-size:13px;">
+            Audited on <strong>148,087 blind 2026 AU runners</strong> with real Betfair state commissions (<strong>8%</strong> VIC/QLD/SA/WA/TAS &middot; <strong>10%</strong> NSW/ACT &middot; <strong>6%</strong> NZ) &amp; zero lookahead.
+          </p>
+        </div>
+        <div class="kpi-pair">
+          <div class="subcard" style="padding:10px 12px;">
+            <div class="muted" style="font-size:11px;">Best BSP Play</div>
+            <div class="kpi-val mono txt-green">+58.5%</div>
+            <div class="muted" style="font-size:11px;">SNIPER_2X Opt D</div>
+          </div>
+          <div class="subcard" style="padding:10px 12px;">
+            <div class="muted" style="font-size:11px;">Stake Rule</div>
+            <div class="kpi-val mono">1.00u</div>
+            <div class="muted" style="font-size:11px;">Flat &middot; No Blind LOC</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button data-tab="playbook" class="tab-btn active">&#128678; 1. Simple Playbook</button>
+        <button data-tab="calc" class="tab-btn">&#129518; 2. Live Bet Checker</button>
+        <button data-tab="chart" class="tab-btn">&#128202; 3. 2026 OOS Proof</button>
+        <button data-tab="live" class="tab-btn">&#128197; 4. Dec 20&ndash;22 Live Watch</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: SIMPLE PLAYBOOK -->
+    <section id="panel-playbook" class="tab-panel" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <h2>Your 3-Step Routine (No Open Price Needed)</h2>
+        <div class="grid-3">
+          <div class="subcard">
+            <div class="txt-pri" style="font-size:11px;font-weight:800;margin-bottom:4px;">STEP 1 &middot; SPOT ON EARLY MARKETS</div>
+            <div style="font-weight:700;margin-bottom:5px;">Open Tab 1 &rarr; Click <code class="mono">&starf; Clean Active Plays</code></div>
+            <p class="muted" style="margin:0;font-size:12.5px;">Only look at <strong>Rank #1</strong> runners priced <strong>&le; $20</strong> passing <strong>Option D</strong> (No BM68+/Stakes, No 29&ndash;119d layoff, No &le;1050m, Field &lt; 13).</p>
+          </div>
+          <div class="subcard">
+            <div class="txt-pri" style="font-size:11px;font-weight:800;margin-bottom:4px;">STEP 2 &middot; CHECK AT T-10m / T-5m</div>
+            <div style="font-weight:700;margin-bottom:5px;">Abort Blowout Drifters</div>
+            <p class="muted" style="margin:0;font-size:12.5px;">Never leave blind overnight BSP orders (80% of blind fills are drifters). At T-10m/T-5m, confirm it hasn't drifted <strong>&gt; 1.60&times;</strong> morning price and is still <strong>&le; $20</strong>.</p>
+          </div>
+          <div class="subcard">
+            <div class="txt-pri" style="font-size:11px;font-weight:800;margin-bottom:4px;">STEP 3 &middot; FIRE 1 UNIT FLAT</div>
+            <div style="font-weight:700;margin-bottom:5px;">Betfair BSP (or SP on 2&times;+)</div>
+            <p class="muted" style="margin:0;font-size:12.5px;">Take <strong>Betfair BSP</strong> on all 3 green sleeves below. Only use <strong>Closing Fixed SP</strong> on <strong>SNIPER_2X (&ge; 2.00&times;)</strong> &mdash; skip Closing SP on everything else.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-green">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <h2 class="txt-green" style="margin:0;">&#128994; GREEN &mdash; BET THESE AT BETFAIR BSP (1 unit flat)</h2>
+          <span class="mono muted" style="font-size:11.5px;">2026 Blind OOS &middot; Net after 8&ndash;10% AU comm</span>
+        </div>
+        <div class="grid-3">
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge badge-grn">PLAY #1 &middot; BEST</span>
+              <span class="mono muted" style="font-size:11.5px;">N = 214</span>
+            </div>
+            <div style="font-weight:800;font-size:14.5px;">SNIPER_2X (Opt D)</div>
+            <div class="muted" style="font-size:12px;margin:4px 0 10px;">Tab 1 &middot; Rk #1 &middot; Open &ge; 2.00&times; Fair &middot; &le; $20 &middot; Opt D Clean</div>
+            <div class="grid-2 mono" style="font-size:12px;margin-bottom:8px;">
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Betfair BSP</div>
+                <div class="txt-green" style="font-size:15px;font-weight:800;">~+58.5%</div>
+                <div class="muted" style="font-size:10.5px;">p=0.0039 &middot; H1/H2+</div>
+              </div>
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Closing SP</div>
+                <div class="txt-green" style="font-size:15px;font-weight:800;">+43.2%</div>
+                <div class="muted" style="font-size:10.5px;">p=0.0143 &middot; H1/H2+</div>
+              </div>
+            </div>
+            <div class="txt-green" style="font-size:12px;font-weight:700;">&rarr; Bet BSP OR Closing SP</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge badge-grn">PLAY #2 &middot; CORE</span>
+              <span class="mono muted" style="font-size:11.5px;">N = 786</span>
+            </div>
+            <div style="font-weight:800;font-size:14.5px;">CORE_15X (Opt D)</div>
+            <div class="muted" style="font-size:12px;margin:4px 0 10px;">Tab 1 &middot; Rk #1 &middot; Open &ge; 1.50&times; Fair &middot; &le; $20 &middot; Opt D Clean</div>
+            <div class="grid-2 mono" style="font-size:12px;margin-bottom:8px;">
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Betfair BSP</div>
+                <div class="txt-green" style="font-size:15px;font-weight:800;">~+15.9%</div>
+                <div class="muted" style="font-size:10.5px;">p=0.0178 &middot; H1/H2+</div>
+              </div>
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Closing SP</div>
+                <div class="txt-amber" style="font-size:15px;font-weight:700;">+7.2%</div>
+                <div class="muted" style="font-size:10.5px;">H2 -8.1% (Skip SP)</div>
+              </div>
+            </div>
+            <div class="txt-green" style="font-size:12px;font-weight:700;">&rarr; Bet Betfair BSP ONLY</div>
+          </div>
+
+          <div class="subcard">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge badge-grn">PLAY #3 &middot; ZERO-OPEN</span>
+              <span class="mono muted" style="font-size:11.5px;">N = 924</span>
+            </div>
+            <div style="font-weight:800;font-size:14.5px;">Late Check (T-10m/T-5m)</div>
+            <div class="muted" style="font-size:12px;margin:4px 0 10px;">Tab 1 &middot; Rk #1 + Opt D still &ge; 1.50&times; Fair (&le; $20) at T-10m/T-5m</div>
+            <div class="grid-2 mono" style="font-size:12px;margin-bottom:8px;">
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Betfair BSP</div>
+                <div class="txt-green" style="font-size:15px;font-weight:800;">~+14.3%</div>
+                <div class="muted" style="font-size:10.5px;">p=0.0411 &middot; H1/H2+</div>
+              </div>
+              <div style="padding:8px;border-radius:8px;background:var(--card);border:1px solid var(--border);">
+                <div class="muted" style="font-size:11px;">Closing SP</div>
+                <div class="muted" style="font-size:15px;font-weight:700;">+2.9%</div>
+                <div class="muted" style="font-size:10.5px;">H2 -1.2% (Skip SP)</div>
+              </div>
+            </div>
+            <div class="txt-green" style="font-size:12px;font-weight:700;">&rarr; Bet T-10m Fixed or BSP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-amber">
+        <h2 class="txt-amber">&#128993; AMBER &mdash; STACKED BOOSTERS ONLY (Never Bet Blind)</h2>
+        <div class="grid-3">
+          <div class="subcard">
+            <div style="font-weight:700;margin-bottom:3px;">Tab 3: 1st-Up 2nd-Camp</div>
+            <div class="muted" style="font-size:12px;">1&ndash;4 runs, &ge;42d spell <strong>+ Rk #1 &ge; 1.50&times;</strong></div>
+            <div class="mono txt-green" style="font-weight:800;font-size:12.5px;margin-top:6px;">+18.3% BSP (N=193)</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;margin-bottom:3px;">Tab 6: Trial Blackbookers</div>
+            <div class="muted" style="font-size:12px;">Any 3 sleeves <strong>+ &ge; 1.50&times; (&le; $20)</strong></div>
+            <div class="mono txt-green" style="font-weight:800;font-size:12.5px;margin-top:6px;">+11.3% BSP (N=200) &middot; NSW raw +6.5%</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;margin-bottom:3px;">Tab 7: Forgive Runs</div>
+            <div class="muted" style="font-size:12px;">GPS &ge;4m + Flat PPR <strong>+ &ge; 1.20&times; (&le; $20)</strong></div>
+            <div class="mono txt-green" style="font-weight:800;font-size:12.5px;margin-top:6px;">+30.4% BSP (N=73 &middot; small N)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-red">
+        <h2 class="txt-red">&#128308; RED &mdash; NEVER BET THESE AT BSP OR CLOSING SP</h2>
+        <div class="grid-3">
+          <div class="subcard">
+            <div style="font-weight:700;">Tab 2: Big Firmers (pred_firm)</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">-17.8% to -25.6% BSP</div>
+            <div class="muted" style="font-size:12px;">Steam is already gone by jump.</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;">Tab 1: FILTERED_BLOCKED</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">-13.6% to -43.1% BSP</div>
+            <div class="muted" style="font-size:12px;">BM68+, 29&ndash;119d layoff, &le;1050m, Field &ge;13.</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;">Tab 1: Rank #2+ &amp; 1.20&ndash;1.49&times;</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">-6.0% to -16.5% BSP</div>
+            <div class="muted" style="font-size:12px;">Closing SP is -15% to -38%.</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;">Blind Overnight BSP-LOC</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">80.3% Drifter Fills</div>
+            <div class="muted" style="font-size:12px;">Gets filled on blowout losers (-14% BSP).</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;">Tab 3 &amp; Tab 7 Raw Lists</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">-8.2% to -11.4% BSP</div>
+            <div class="muted" style="font-size:12px;">Watchlist only unless stacked with overlay.</div>
+          </div>
+          <div class="subcard">
+            <div style="font-weight:700;">Tab 4: Futures &amp; $20+ Longshots</div>
+            <div class="mono txt-red" style="font-weight:800;font-size:12.5px;">-32.4% Live BSP ($20+)</div>
+            <div class="muted" style="font-size:12px;">All-In futures have 150&ndash;250% overround.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INTERACTIVE BET CHECKER -->
+    <section id="panel-calc" class="tab-panel hidden">
+      <div class="card">
+        <h2>T-10m / T-5m BSP &amp; Closing SP Decision Checker</h2>
+        <p class="muted" style="margin:-6px 0 14px;font-size:12.5px;">Enter any horse from <code class="mono">early-markets.html</code> right before jump &mdash; get an instant BET / ABORT / PASS call + exact Betfair commission math.</p>
+
+        <div class="form-grid">
+          <label>Early Markets Fair ($)
+            <input id="c-fair" type="number" step="0.1" min="1.1" value="3.50" class="mono" />
+          </label>
+          <label>Open / Morning Price ($)
+            <input id="c-open" type="number" step="0.1" min="1.1" value="7.50" class="mono" />
+          </label>
+          <label>Current T-5m Price ($)
+            <input id="c-now" type="number" step="0.1" min="1.1" value="6.50" class="mono" />
+          </label>
+          <label>Model Rank
+            <select id="c-rk">
+              <option value="1" selected>Rank #1</option>
+              <option value="2">Rank #2 or lower</option>
+            </select>
+          </label>
+          <label>Option D Guardrails
+            <select id="c-optd">
+              <option value="clean" selected>CLEAN (Pass Opt D: Fld&lt;13, No BM68+/Layoff/&le;1050m)</option>
+              <option value="blocked">BLOCKED (Failed Opt D / Field &ge;13)</option>
+            </select>
+          </label>
+          <label>State (Betfair Comm)
+            <select id="c-comm">
+              <option value="0.08" selected>VIC / QLD / SA / WA / TAS (8%)</option>
+              <option value="0.10">NSW / ACT (10%)</option>
+              <option value="0.06">NZ (6%)</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="c-verdict" class="verdict-box"></div>
+        <div id="c-metrics" class="grid-4 mono"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2026 OOS PROOF CHART -->
+    <section id="panel-chart" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px;">2026 Blind OOS Proof &mdash; Every Early Markets Tab</h2>
+            <p class="muted" style="margin:0;font-size:12.5px;">148,087 blind AU runners &middot; Comparing <strong>Betfair BSP (Net of Real 8&ndash;10% Comm)</strong> vs <strong>Closing Fixed SP</strong></p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="m-bsp" class="tab-btn active" style="padding:6px 12px;font-size:12px;">Betfair BSP (Net)</button>
+            <button id="m-sp" class="tab-btn" style="padding:6px 12px;font-size:12px;">Closing Fixed SP</button>
+          </div>
+        </div>
+        <div id="chart-bars" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE DEC 20-22 WATCHBOARD -->
+    <section id="panel-live" class="tab-panel hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0 0 4px;">Live Early Markets Snapshot (Dec 20&ndash;22, 2026)</h2>
+            <p class="muted" style="margin:0;font-size:12.5px;">86 races &middot; 1,005 runners (V5.3.1-DistHarm 2026-retrained) &mdash; filtered strictly through our BSP/SP rules</p>
+          </div>
+          <span class="badge badge-mut mono">0 SNIPER_2X &middot; 1 Opt-C Watch &middot; 2 Blocked</span>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date / Race</th>
+                <th>Horse</th>
+                <th class="num">Fair</th>
+                <th class="num">Mkt</th>
+                <th class="num">Ratio</th>
+                <th>Status / Guardrail</th>
+                <th>BSP / SP Action</th>
+              </tr>
+            </thead>
+            <tbody id="live-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="subcard muted" style="margin-top:14px;font-size:12.5px;">
+          <strong>Why so few right now?</strong> Sunday&ndash;Tuesday early markets are still opening and mostly tight. Strict Option D filtering keeps you out of dead money and only fires when a genuine <code class="mono">Rk#1 &ge; 1.50&times; / &ge; 2.00&times;</code> mispricing appears. Re-check after 7:30 AM scratchings each morning.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn[data-tab]');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tgt = btn.dataset.tab;
+        tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === tgt));
+        panels.forEach(p => p.classList.toggle('hidden', p.id !== 'panel-' + tgt));
+      });
+    });
+
+    function updateCalc() {
+      const fair = parseFloat(document.getElementById('c-fair').value) || 0;
+      const open = parseFloat(document.getElementById('c-open').value) || 0;
+      const now = parseFloat(document.getElementById('c-now').value) || 0;
+      const rk = parseInt(document.getElementById('c-rk').value, 10);
+      const optd = document.getElementById('c-optd').value === 'clean';
+      const comm = parseFloat(document.getElementById('c-comm').value);
+
+      const openOv = fair > 0 ? open / fair : 0;
+      const nowOv = fair > 0 ? now / fair : 0;
+      const drift = open > 0 ? now / open : 1;
+      const netNowBsp = 1 + (now - 1) * (1 - comm);
+      const floor125 = 1 + (1.25 * fair - 1) / (1 - comm);
+
+      let bcol = 'var(--error)';
+      let title = '❌ PASS — DO NOT BET AT BSP OR CLOSING SP';
+      let sub = '';
+
+      if (rk !== 1) {
+        sub = 'Rank #2+ overlays bleed -10% to -16.5% at BSP and -15% to -38% at Closing SP. Hard pass.';
+      } else if (!optd) {
+        sub = 'Blocked by Option D guardrails (BM68+/Stakes, 29–119d layoff, ≤1050m, or Field ≥13). Guardrailed runners bleed -14% to -43% at BSP.';
+      } else if (now > 20 || open > 20) {
+        sub = 'Price > $20 cap. Longshots $20+ bleed -32.4% at Betfair BSP.';
+      } else if (drift > 1.60) {
+        title = '🛑 ABORT — BLOWOUT DRIFTER (> 1.60× MORNING)';
+        sub = `Drifted ${drift.toFixed(2)}× from $${open.toFixed(2)} to $${now.toFixed(2)}. Extreme late drift signals informed negative flow — cancel BSP order.`;
+      } else if (openOv >= 2.00) {
+        bcol = 'var(--success)';
+        title = '✅ FIRE 1.00u FLAT — SNIPER_2X (BSP OR CLOSING SP)';
+        sub = `Elite Tier (+58.5% Net BSP / +43.2% Closing SP in 2026 OOS). ${comm >= 0.10 && now <= 3.5 ? 'NSW 10% comm on shortie: take BOB/Closing SP if ≥ $' + netNowBsp.toFixed(2) : 'Route to Betfair BSP (or Closing SP if ≥ $' + netNowBsp.toFixed(2) + ').'}`;
+      } else if (openOv >= 1.50 || nowOv >= 1.50) {
+        bcol = 'var(--success)';
+        title = '✅ FIRE 1.00u FLAT — BETFAIR BSP ONLY (SKIP CLOSING SP)';
+        sub = `Passes Opt D ≥ 1.50× (+14.3% to +15.9% Net BSP in 2026 OOS). Do NOT take Closing Fixed SP — take Betfair BSP (or T-10m Fixed if ≥ $${(fair*1.5).toFixed(2)}).`;
+      } else {
+        sub = `Overlay is only ${Math.max(openOv, nowOv).toFixed(2)}× (need ≥ 1.50× Fair = $${(fair*1.5).toFixed(2)}). The 1.20–1.49× zone loses -6.0% at BSP.`;
+      }
+
+      const vb = document.getElementById('c-verdict');
+      vb.style.borderColor = bcol;
+      vb.innerHTML = `<div style="font-size:15px;font-weight:800;margin-bottom:4px;">${title}</div><div class="muted" style="font-size:12.5px;">${sub}</div>`;
+
+      document.getElementById('c-metrics').innerHTML = `
+        <div class="subcard"><div class="muted" style="font-size:11px;">Open / Now Overlay</div><div style="font-size:15px;font-weight:800;">${openOv.toFixed(2)}× / ${nowOv.toFixed(2)}×</div></div>
+        <div class="subcard"><div class="muted" style="font-size:11px;">Drift Ratio (≤1.60×)</div><div class="${drift > 1.60 ? 'txt-red' : 'txt-green'}" style="font-size:15px;font-weight:800;">${drift.toFixed(2)}×</div></div>
+        <div class="subcard"><div class="muted" style="font-size:11px;">Net BSP (${(comm*100).toFixed(0)}% comm)</div><div style="font-size:15px;font-weight:800;">$${netNowBsp.toFixed(2)}</div></div>
+        <div class="subcard"><div class="muted" style="font-size:11px;">1.25× Net BSP Floor</div><div style="font-size:15px;font-weight:800;">$${floor125.toFixed(2)}</div></div>
+      `;
+    }
+    ['c-fair','c-open','c-now','c-rk','c-optd','c-comm'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalc);
+      document.getElementById(id).addEventListener('change', updateCalc);
+    });
+    updateCalc();
+
+    const chartData = [
+      { label: 'Tab 1: SNIPER_2X (Rk#1, ≥2.00×, Opt D)', n: 214, bsp: 58.5, sp: 43.2 },
+      { label: 'Tab 3 Stack: 1st-Up 2nd-Camp + Rk#1 ≥1.50×', n: 193, bsp: 18.3, sp: 5.2 },
+      { label: 'Tab 1: CORE_15X (Rk#1, ≥1.50×, Opt D)', n: 786, bsp: 15.9, sp: 7.2 },
+      { label: 'Tab 1: Zero-Open Late Fixed ≥1.50× + Opt D', n: 924, bsp: 14.3, sp: 2.9 },
+      { label: 'Tab 6 Stack: Trial Blackbookers + ≥1.50×', n: 200, bsp: 11.3, sp: -2.0 },
+      { label: 'Tab 1: Rk#1 1.20–1.49× (Dead Zone)', n: 2813, bsp: -6.0, sp: -14.8 },
+      { label: 'Tab 1: Rank #2+ Overlays (≥1.50×)', n: 4940, bsp: -16.5, sp: -24.0 },
+      { label: 'Tab 1: FILTERED_BLOCKED (Guardrailed)', n: 994, bsp: -17.8, sp: -26.0 },
+      { label: 'Tab 2: Big Firmers (pred_firm ≥1.25×)', n: 317, bsp: -17.8, sp: -21.0 },
+    ];
+    let activeMetric = 'bsp';
+    function renderChart() {
+      const maxAbs = 65;
+      document.getElementById('chart-bars').innerHTML = chartData.map(d => {
+        const val = activeMetric === 'bsp' ? d.bsp : d.sp;
+        const pos = val >= 0;
+        const pct = Math.min(100, (Math.abs(val) / maxAbs) * 100);
+        return `
+          <div class="subcard" style="padding:11px 13px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+              <span style="font-weight:700;">${d.label} <span class="muted mono" style="font-weight:500;">(N=${d.n})</span></span>
+              <span class="mono ${pos ? 'txt-green' : 'txt-red'}" style="font-weight:800;">${val >= 0 ? '+' : ''}${val.toFixed(1)}% POT</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${pos ? 'var(--success)' : 'var(--error)'};"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('m-bsp').addEventListener('click', () => {
+      activeMetric = 'bsp';
+      document.getElementById('m-bsp').classList.add('active');
+      document.getElementById('m-sp').classList.remove('active');
+      renderChart();
+    });
+    document.getElementById('m-sp').addEventListener('click', () => {
+      activeMetric = 'sp';
+      document.getElementById('m-sp').classList.add('active');
+      document.getElementById('m-bsp').classList.remove('active');
+      renderChart();
+    });
+    renderChart();
+
+    const liveRows = [
+      { race: '21 Dec · Tamworth R4 (NSW)', horse: '#6 Frog Rock (Rk#1)', fair: 4.90, mkt: 7.50, ov: '1.53×', status: 'CLEAN_ACTIVE (Opt C · Fld 15)', action: '🟡 WATCH SCRATCHINGS → Bet BSP if Field drops <13 (Opt D) & still ≥$7.35', cls: 'txt-amber' },
+      { race: '21 Dec · Tamworth R4 (NSW)', horse: '#4 Apollo Lad (Trial BB)', fair: 5.08, mkt: 2.20, ov: '0.43×', status: 'NSW_TRIAL Blackbooker', action: '🟡 WATCH ONLY (Underlay $2.20 vs $5.08; NSW raw +6.5% BSP)', cls: 'muted' },
+      { race: '20 Dec · Bunbury R4 (WA)', horse: '#1 Ocean Reef (Rk#1)', fair: 2.98, mkt: 4.80, ov: '1.61×', status: 'BLOCKED: LAYOFF_29_119D', action: '🔴 DO NOT BET (Layoff guardrail bleeds -24.7% BSP)', cls: 'txt-red' },
+      { race: '21 Dec · Tamworth R3 (NSW)', horse: '#1 Soobooco (Rk#1)', fair: 4.71, mkt: 11.00, ov: '2.33×', status: 'BLOCKED: LAYOFF_29_119D', action: '🔴 DO NOT BET (Layoff guardrail bleeds -24.7% BSP)', cls: 'txt-red' },
+      { race: '20 Dec · Moe R3 (VIC)', horse: '#8 Soundwave (Rk#1)', fair: 3.40, mkt: 4.60, ov: '1.35×', status: 'Below 1.50× (1.20–1.49×)', action: '🔴 PASS (Needs ≥$5.10 for 1.50× Opt D BSP)', cls: 'muted' },
+      { race: '20 Dec · Mt Gambier R8 (SA)', horse: '#2 Imacreedytwo (Rk#1)', fair: 3.11, mkt: 4.20, ov: '1.35×', status: 'Below 1.50× (1.20–1.49×)', action: '🔴 PASS (Needs ≥$4.67 for 1.50× Opt D BSP)', cls: 'muted' },
+    ];
+    document.getElementById('live-tbody').innerHTML = liveRows.map(r => `
+      <tr>
+        <td class="muted" style="white-space:nowrap;">${r.race}</td>
+        <td style="font-weight:700;white-space:nowrap;">${r.horse}</td>
+        <td class="num mono">$${r.fair.toFixed(2)}</td>
+        <td class="num mono">$${r.mkt.toFixed(2)}</td>
+        <td class="num mono" style="font-weight:800;">${r.ov}</td>
+        <td class="muted" style="white-space:nowrap;">${r.status}</td>
+        <td class="${r.cls}" style="font-weight:600;">${r.action}</td>
+      </tr>
+    `).join('');
+  </script>
+</body>
+</html>
